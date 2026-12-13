@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "progress",
   "name": "Progress",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Follow agent runs across all Macs connected to Orca. Track each step, answer questions in the original chat and preview the results from one sidebar.",
   "engines": {
     "orca": ">=1.4.291"

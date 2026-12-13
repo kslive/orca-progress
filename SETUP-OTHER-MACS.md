@@ -13,7 +13,7 @@ The viewing panel uses its own language preference. Chat content and Mac names k
 3. In the checkout, run the following commands. Use a separate, clean folder with no edits.
 
 ```sh
-git switch --detach v1.1.1
+git switch --detach v1.1.2
 orca plugin validate . --json
 orca plugin dev load "$PWD" --json
 ```

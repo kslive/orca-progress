@@ -46,7 +46,7 @@ Copy the repository’s clone URL from **Code** on GitHub. Run the first line, p
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.1.1 --json
+orca plugin install "$repo" --ref v1.1.2 --json
 ```
 
 Orca displays the publisher, requested access and an approval command. Review them before running that command. Keep credentials out of the URL.

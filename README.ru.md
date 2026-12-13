@@ -46,7 +46,7 @@
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.1.1 --json
+orca plugin install "$repo" --ref v1.1.2 --json
 ```
 
 Orca покажет издателя и запрошенные права. Проверьте их и, если согласны, выполните команду подтверждения из ответа Orca. Не добавляйте токены в адрес репозитория.
