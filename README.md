@@ -2,9 +2,17 @@
 
 # Progress for Orca
 
-**Follow one agent run without scrolling through the chat.** See what finished, what the agent is doing now and where it needs a decision. When a file is ready, open it from the same panel.
+**Follow agent runs across all Macs connected to Orca.** Open one sidebar to see which steps are done, answer a question on another Mac and preview the finished work.
 
-[Install](#install) · [Try a run](#try-a-run) · [Paired Macs](SETUP-OTHER-MACS.md) · [Access and storage](#access-and-storage)
+[Install](#install) · [Try a run](#try-a-run) · [All Macs](#all-macs-in-one-sidebar) · [Pairing guide](SETUP-OTHER-MACS.md) · [Access and storage](#access-and-storage)
+
+## All Macs in one sidebar
+
+Open **Все Маки** to see runs grouped by Mac, with a connection indicator, completion percentage and pending questions. Select a run to see its steps. If an agent on your desktop needs a decision while you’re on your laptop, answer from the laptop. Progress sends the reply to the chat on the desktop.
+
+![The All Macs view with sample runs grouped by Mac and pending questions.](assets/macs.png)
+
+[Set up each Mac that shares runs](SETUP-OTHER-MACS.md). The viewing Mac can use a standard GitHub install. Each sharing Mac needs a paired Orca connection and the Progress worker loaded from a development folder.
 
 ## A decision in the middle of a run
 
@@ -30,7 +38,7 @@ Copy the repository’s clone URL from **Code** on GitHub, run the first line, p
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.0.0 --json
+orca plugin install "$repo" --ref v1.0.1 --json
 ```
 
 Orca displays the publisher, requested access and an approval command. Review them before running that command. Private repositories require Git access on the Mac running Orca. Keep credentials out of the URL.
