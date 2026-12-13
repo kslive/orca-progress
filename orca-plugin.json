@@ -1,0 +1,115 @@
+{
+  "manifestVersion": 2,
+  "id": "progress",
+  "name": "Progress",
+  "version": "1.0.0",
+  "description": "Follow an Orca chat from its first task to the final handoff. Track milestones, answer questions and open files in one live panel.",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Прогресс: открыть панель"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "progress",
+        "text": "Прогресс",
+        "icon": "gauge",
+        "tooltip": "Прогресс: открыть панель",
+        "command": "open"
+      }
+    ],
+    "panels": [
+      {
+        "id": "main",
+        "title": "Прогресс",
+        "icon": "gauge",
+        "entry": "src/view/index.html",
+        "whenHidden": "keep"
+      }
+    ],
+    "settings": [
+      {
+        "key": "questions.mode",
+        "title": "Когда агент задаёт вам вопрос",
+        "description": "Остановиться — агент останавливает всю работу до ответа. Работать в обход — не трогает то, что зависит от ответа, и делает остальное. Строить дальше — строит рекомендованный вариант и переделывает, если выберете другой (большие вопросы всё равно ждут).",
+        "type": "string",
+        "default": "work-around",
+        "enum": [
+          "stop",
+          "work-around",
+          "keep-building"
+        ],
+        "enumLabels": [
+          "Остановиться",
+          "Работать в обход",
+          "Строить дальше"
+        ]
+      },
+      {
+        "key": "answers.whenWorking",
+        "title": "Когда отвечаете работающему агенту",
+        "description": "Сразу — ответ вливается в текущий ход агента. Подождать — ответ уходит, когда ход закончится; из вопроса его всё равно можно отправить сразу.",
+        "type": "string",
+        "default": "now",
+        "enum": [
+          "now",
+          "queue"
+        ],
+        "enumLabels": [
+          "Отправить сразу",
+          "Подождать конца хода"
+        ]
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "progress",
+        "command": "/bin/sh",
+        "args": [
+          "-c",
+          "exec \"$HOME/.local/bin/orca-progress-mcp\""
+        ]
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ],
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "A photo import run at 67 percent with a question about duplicates and two steps remaining."
+  },
+  "screenshots": [
+    {
+      "path": "assets/detail.png",
+      "alt": "The panel compares skipping duplicate photos with saving both copies and offers a custom reply.",
+      "caption": "Answer a question directly in the sidebar."
+    }
+  ]
+}

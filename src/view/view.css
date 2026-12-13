@@ -1,0 +1,550 @@
+/* Панель «Прогресс»: только то, чего нет в общем наборе ui/orca-ui.css (он подключён первым). */
+
+/* экраны: въезд при переходе вперёд и назад; строки въезжают только при первом показе экрана, разделы — чуть
+   друг за другом (всё укладывается в 450 мс до .calm, чтобы снятие анимации ничего не обрывало) */
+:root { --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); --spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
+.screen { min-height: 100vh; }
+.screen.enter-fwd { animation: from-right 0.26s var(--ease-out); }
+.screen.enter-back { animation: from-left 0.26s var(--ease-out); }
+@keyframes from-right { from { opacity: 0; transform: translateX(18px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-18px); } }
+.screen:not(.calm) > :nth-child(3) .row { animation-delay: 35ms; }
+.screen:not(.calm) > :nth-child(4) .row { animation-delay: 70ms; }
+.screen:not(.calm) > :nth-child(n + 5) .row { animation-delay: 105ms; }
+.screen.calm .row { animation: none; }
+
+/* поле для запасного копирования */
+.offscreen { position: fixed; left: -9999px; top: 0; opacity: 0; }
+
+/* строка, у которой подстроки переносятся (последствие варианта, заметки этапа, итог прогона) */
+.row.wrap-lines .line { white-space: normal; overflow-wrap: anywhere; }
+/* Активность показывается целиком, без многоточия. */
+.row.full .name.wrap { display: block; -webkit-line-clamp: none; }
+
+/* миниатюра картинки вместо значка */
+.ico.thumb { overflow: hidden; }
+.ico.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* состояние вопроса */
+.note.q-state { padding-top: 0; }
+
+/* лёгкий markdown */
+.md { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; user-select: text; }
+.md p, .md ul, .md ol, .md blockquote { margin: 0; }
+.md ul, .md ol { padding-left: 18px; }
+.md li > ul, .md li > ol { margin-top: 2px; }
+.md li + li { margin-top: 2px; }
+.md li.task { list-style: none; margin-left: -18px; }
+.md li.task > ul, .md li.task > ol { padding-left: 36px; }
+.md-task { display: inline-grid; place-items: center; width: 12px; height: 12px; margin-right: 6px; border: 1px solid var(--fill); border-radius: 3px; vertical-align: -1px; }
+.md-task.on { border-color: var(--blue); background: var(--blue); color: #fff; }
+.md-task.on::after { content: ''; width: 6px; height: 3px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-1px) rotate(-45deg); }
+.md code { padding: 0 3px; border-radius: 4px; background: var(--soft); font-family: var(--mono); font-size: 11.5px; }
+.md-h { font-weight: 600; }
+.md-h1 { margin-top: 4px; font-size: 15px; }
+.md-h2 { margin-top: 2px; font-size: 13.5px; }
+.md blockquote { padding-left: 10px; border-left: 2px solid var(--line); color: var(--muted); }
+.md hr { width: 100%; height: 1px; margin: 2px 0; border: 0; background: var(--line); }
+.md a.md-a, .md button.md-a { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; text-decoration: none; cursor: pointer; text-align: left; }
+.md .md-a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.md-a-off { text-decoration: underline dotted var(--fill); text-underline-offset: 2px; }
+.md-img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.md-img-off { color: var(--muted); }
+/* таблица: свой горизонтальный скролл, линии в 1px без рамки вокруг */
+.md-table { max-width: 100%; overflow-x: auto; }
+.md-table table { border-collapse: collapse; font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.md-table th, .md-table td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.md-table th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+.md-table tr:last-child td { border-bottom: 0; }
+.md-table .a-center { text-align: center; }
+.md-table .a-right { text-align: right; }
+.text pre, .md pre { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* превью картинки */
+.pad-box { padding: 6px var(--pad) 10px; }
+.preview-img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.preview-hit { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.preview-hit:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 8px; }
+/* листание картинок в шапке превью: ‹ 2 из 5 › */
+.pager { display: inline-flex; align-items: center; gap: 2px; }
+.pager-n { min-width: 44px; color: var(--muted); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* состояние чата в шапке не сжимается: многоточие получает название чата; в узкой панели — только
+   точка (текст в подсказке), чтобы название чата читалось */
+.head .state { flex: none; }
+@media (max-width: 299px) {
+  .head .state .state-text { display: none; }
+}
+
+/* в самой узкой панели переключатель держит подписи целиком, счётчики уходят */
+@media (max-width: 300px) {
+  .seg .n { display: none; }
+}
+
+/* подпись группы с длинным именем (Мак): имя сжимается, правая часть целая */
+.group-h > .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.group-h > .right { flex: none; }
+
+/* ── полировка: шапка без повтора заголовка, простые значки, иерархия итога ─────────────── */
+
+/* шапка: слева контекст (чат 13px полужирный, серым — где он), справа состояние словом */
+.head .title { align-items: baseline; }
+.head .ctx { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.head .sub { flex: 0 1000 auto; }
+@media (max-width: 359px) {
+  .head .sub { display: none; }
+}
+.head .state { gap: 6px; margin-right: 2px; font-size: 12px; }
+
+/* простой значок статуса в списках: без рамки, колонка 16px, глиф 14px по первой строке */
+:root { --plain: 16px; --indent: calc(var(--pad) + var(--plain) + var(--gap)); }
+.row > .ico.plain { width: var(--plain); height: 18px; }
+.row.tall > .ico.plain { margin-top: 0; }
+.row > .ico.plain .spinner { width: 12px; height: 12px; }
+.row > .ico.plain .dot { width: 5px; height: 5px; }
+
+/* стрелка › тише, в полную силу при наведении */
+.chev { opacity: 0.45; transition: opacity 0.15s; }
+.row.go:hover > .chev, .row.go:focus-visible > .chev { opacity: 1; }
+
+/* итог прогона и шапка тикета/вопроса */
+.hero { padding: 12px var(--pad) 0; min-width: 0; }
+.hero-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.hero-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.hero-sub.status { display: flex; align-items: flex-start; gap: 6px; -webkit-line-clamp: unset; font-variant-numeric: tabular-nums; }
+.hero-sub.status > .ico.plain { width: 14px; height: 17px; }
+.hero-sub.status > .ico.plain svg { width: 13px; height: 13px; }
+.hero-sub.status > .ico.plain .spinner { width: 11px; height: 11px; }
+.hero-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 1px;
+  padding: 12px var(--pad) 0;
+}
+.hero-progress.first { padding-top: 14px; }
+.hero-pct { display: inline-flex; align-items: baseline; gap: 6px; flex: none; }
+.hero-pct b { font-size: 22px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.hero-pct span { color: var(--muted); font-size: 12px; }
+.hero-stats { margin-left: auto; min-width: 0; color: var(--muted); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 479px) {
+  .hero-stats { flex-basis: 100%; margin-left: 0; text-align: left; }
+}
+.hero + .meter, .hero-progress + .meter { margin-top: 10px; }
+.hero:last-child, .hero-progress:last-child { padding-bottom: 12px; }
+.hero + .hero-status, .meter + .hero-status { margin-top: -2px; }
+.hero + .row { margin-top: 4px; }
+.meter + .row, .hero-progress + .row { margin-top: -2px; }
+.hero-status { padding-bottom: 2px; }
+/* итог завершённого прогона — обычным текстом под строкой «Завершён» */
+.row.outcome .line { color: var(--fg); font-size: 13px; line-height: 1.45; margin-top: 1px; }
+
+/* полоса прогона: синяя, сегменты со своим скруглением; в работе — светло-синий фон и доля синим */
+.meter { gap: 2px; border-radius: 0; overflow: visible; margin: 10px var(--pad) 12px; }
+/* Пустой отрезок — от цвета текста: --track в тёмной теме почти сливается с фоном. */
+.meter { --meter-track: color-mix(in srgb, var(--fg) 12%, transparent); }
+.meter > i { border-radius: 3px; background: var(--meter-track); }
+.meter > i > b { background: var(--blue); }
+.meter > i.done > b { background: var(--blue); }
+.meter > i.work { background: color-mix(in srgb, var(--blue) 35%, var(--meter-track)); }
+.meter > i.work > b { background: var(--blue); }
+.meter > i.blocked { background: var(--red); }
+.meter > i.blocked > b { display: none; }
+
+/* вопросы и застрявшее: тонкая линия цвета слева у всей группы вместо рамки */
+.section.attn { position: relative; }
+.section.attn::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--blue); }
+.section.attn.danger::before { background: var(--red); }
+
+/* номер вопроса — серая плашка моноширинным в начале подстроки */
+.qid {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--soft);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 15px;
+  vertical-align: 0.5px;
+}
+
+/* результаты: колонка значка 32px под миниатюру 32×24 */
+.files .row > .ico { width: 32px; }
+.files .row > .ico.plain { height: 24px; margin-top: -3px; }
+.files .row > .ico.thumb { height: 24px; margin-top: -2px; padding: 0; border-radius: 5px; background: var(--track); }
+.ico.thumb img { border-radius: 4px; }
+
+/* кнопки строки (копировать, Finder) — только при наведении или фокусе, поверх конца строки */
+.row.hover-tail { position: relative; }
+.row.hover-tail > .tail {
+  position: absolute;
+  top: 50%;
+  right: var(--pad);
+  margin-top: 0 !important;
+  padding-left: 14px;
+  background: linear-gradient(to right, transparent, var(--hover) 12px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.12s;
+}
+.row.hover-tail:has(> .chev) > .tail { right: calc(var(--pad) + 14px + var(--gap)); }
+.row.hover-tail:hover > .tail, .row.hover-tail:focus-within > .tail { opacity: 1; pointer-events: auto; }
+.row.hover-tail:focus-within { background: var(--hover); }
+
+/* широкая панель: переключатель не растягивается во всю ширину */
+@media (min-width: 480px) {
+  .seg { max-width: 420px; }
+}
+
+/* ответ одним нажатием под вопросом: мягкие кнопки вариантов, рекомендованный — с синим оттенком */
+.quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--pad) 10px var(--indent); margin-top: -2px; }
+.qa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.qa:hover { background: color-mix(in srgb, var(--fg) 11%, transparent); }
+.qa:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.qa:disabled { opacity: 0.6; cursor: default; }
+.qa b { flex: none; color: var(--muted); font-weight: 600; font-family: var(--mono); font-size: 11px; }
+.qa-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qa svg, .qa .spinner { flex: none; width: 12px; height: 12px; color: var(--muted); }
+.qa svg { opacity: 0; margin-right: -3px; transition: opacity 0.12s; }
+.qa:hover svg, .qa:focus-visible svg { opacity: 1; }
+.qa.rec { background: color-mix(in srgb, var(--blue) 13%, transparent); }
+.qa.rec:hover { background: color-mix(in srgb, var(--blue) 20%, transparent); }
+.qa.rec b { color: var(--blue); }
+
+/* поле папки в настройках */
+.inline-form .field { height: 30px; padding: 0 10px; font-family: var(--mono); font-size: 12px; }
+
+/* точка на шестерёнке, пока «Что нового» не открыт */
+.icon-btn.news { position: relative; }
+.icon-btn.news::after { content: ''; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 2px var(--bg); }
+
+/* широкая панель: тикеты слева, вопросы, застрявшее и история справа — когда справа что-то есть */
+@media (min-width: 720px) {
+  .screen.s-home:has(> :is([data-key='stuck'], [data-key='questions'], [data-key='history'])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'pinned pinned'
+      'summary summary'
+      'issues issues'
+      'tickets stuck'
+      'tickets questions'
+      'tickets history'
+      'foot foot';
+    grid-template-rows: auto auto auto auto auto auto 1fr auto;
+    align-content: start;
+    & > * { grid-column: 1 / -1; }
+    & > [data-key='head'] { grid-area: head; }
+    & > [data-key='pinned'] { grid-area: pinned; }
+    & > [data-key='summary'] { grid-area: summary; }
+    & > [data-key='issues'] { grid-area: issues; }
+    & > [data-key='tickets'] { grid-area: tickets; border-top: 1px solid var(--line); }
+    & > [data-key='stuck'] { grid-area: stuck; }
+    & > [data-key='questions'] { grid-area: questions; }
+    & > [data-key='history'] { grid-area: history; }
+    & > [data-key='foot'] { grid-area: foot; align-self: end; }
+    & > :is([data-key='stuck'], [data-key='questions'], [data-key='history']) { border-left: 1px solid var(--line); }
+  }
+}
+
+/* ошибка под полем — красным, а не серым примечанием */
+.note.t-danger { color: var(--red); }
+.news-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+
+/* ── заготовка главного экрана, пока ответ чата в пути (skeletonHome в render.ts) ─────────── */
+/* Полосы стоят там же, где встанет прогон: название, подзаголовок, процент, полоса, тикеты. */
+.head .sk-head { width: 44%; height: 11px; align-self: center; }
+.sk-wrap .hero .sk-h { height: 13px; margin: 3px 0 7px; }
+.sk-wrap .hero-progress { align-items: center; }
+.sk-wrap .hero-progress .sk-pct { width: 84px; height: 24px; border-radius: 7px; }
+.sk-wrap .hero-progress .sk-stats { margin-left: auto; }
+.sk-wrap > .sk-meter { height: 6px; margin: 12px var(--pad) 14px; border-radius: 3px; }
+.sk-wrap .group-h .sk-label { width: 68px; height: 8px; }
+.row.sk-row { cursor: default; }
+.row.sk-row > .sk-ico { width: 14px; height: 14px; margin: 0 1px; border-radius: 50%; }
+.row.sk-row > .sk-lines { display: flex; flex: 1 1 auto; flex-direction: column; gap: 6px; min-width: 0; }
+.row.sk-row .sk-sub { height: 7px; }
+/* как у прогона: в узкой панели цифры встают под процентом */
+@media (max-width: 479px) {
+  .sk-wrap .hero-progress { flex-direction: column; align-items: flex-start; row-gap: 8px; }
+  .sk-wrap .hero-progress .sk-stats { width: 55%; margin-left: 0; }
+}
+
+/* ══ живой вид: значки, движение, отклик ═════════════════════════════════════════════════════════
+   Двигаются только transform и opacity (и обводка маленьких SVG). Бесконечные анимации — у крошечных значков;
+   их фазу держит motion.ts (перерисовка их не дёргает, скрытая панель их останавливает). События — тикет готов,
+   застрял, новый вопрос, новая запись — играют один раз: классы ставит motion.ts, а задержка --d-<класс>
+   продолжает анимацию на пересозданной строке с того же места. Конечное состояние каждой анимации — обычный вид,
+   поэтому без движения (reduced motion в orca-ui.css) всё читается как есть. */
+
+/* ── крутилка «работает»: кольцо и бегущая по нему дуга ─────────────────────────────────── */
+.orbit { display: inline-grid; place-items: center; width: 14px; height: 14px; color: var(--blue); }
+.ico .orbit svg { width: 14px; height: 14px; overflow: visible; animation: spin 1.2s linear infinite; }
+.orbit circle { fill: none; stroke: currentColor; stroke-width: 2.2; }
+.orbit .o-track { opacity: 0.22; }
+.orbit .o-arc { stroke-dasharray: 32 68; stroke-linecap: round; }
+.hero-sub.status > .ico.plain .orbit svg { width: 12px; height: 12px; }
+
+/* ── простые значки статуса ─────────────────────────────────────────────────────────────── */
+/* вопрос ждёт ответа: раз в несколько секунд значок слегка качается */
+.ico.nudge svg { transform-origin: 50% 55%; animation: nudge 4.8s ease-in-out infinite; }
+@keyframes nudge {
+  0%, 76%, 100% { transform: none; }
+  80% { transform: rotate(-12deg) scale(1.08); }
+  84% { transform: rotate(9deg) scale(1.08); }
+  88% { transform: rotate(-5deg); }
+  92% { transform: rotate(2deg); }
+}
+/* не начат — пунктирный круг; застряло и заблокировано — с мягким свечением */
+.ico.pending svg circle { stroke-dasharray: 2.6 3.05; opacity: 0.85; }
+/* ждёт другой тикет — три точки, по ним раз за разом пробегает волна: «в очереди», а не «стоит» */
+.ico.waiting svg circle { fill: currentColor; stroke: none; transform-box: fill-box; transform-origin: center; animation: wait-dot 1.8s ease-in-out infinite; }
+.ico.waiting svg circle:nth-child(2) { animation-delay: 0.18s; }
+.ico.waiting svg circle:nth-child(3) { animation-delay: 0.36s; }
+@keyframes wait-dot {
+  0%, 55%, 100% { opacity: 0.45; transform: none; }
+  22% { opacity: 1; transform: translateY(-3px) scale(1.12); }
+}
+.ico.alarm svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--red) 50%, transparent)); }
+
+/* ── кольцо доли: у процента прогона и у прогонов «Все Маки» ─────────────────────────────── */
+.ring { flex: none; display: inline-block; width: 16px; height: 16px; }
+.ring svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 4.5; }
+.ring .ring-track { stroke: color-mix(in srgb, var(--fg) 12%, transparent); }
+.ring .ring-arc {
+  stroke: var(--blue);
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.8s var(--ease-out), stroke 0.3s;
+}
+.ring.full .ring-arc { stroke: var(--green); }
+.ring.hero-ring { width: 24px; height: 24px; margin-right: 2px; }
+.ring.hero-ring circle { stroke-width: 4; }
+/* число и кольцо прогона ведёт счёт в motion.ts */
+.ring.hero-ring .ring-arc { transition: stroke 0.3s; }
+/* процент с кольцом: цифры справа — по центру кольца */
+.hero-progress, .hero-pct { align-items: center; }
+.hero-pct > span:last-child { align-self: flex-end; padding-bottom: 3px; }
+.row > .ring.mini { margin-top: 1px; }
+.row.tall > .ring.mini { margin-top: 2px; }
+
+/* ── полоса прогона: по доле в работе бежит блик, пока агент работает ────────────────────── */
+.meter > i > b { position: relative; overflow: hidden; }
+.meter.live > i.work > b::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  transform: translateX(-100%);
+  animation: sweep-x 2.4s ease-in-out infinite;
+}
+@keyframes sweep-x { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+
+/* ── строка «сейчас»: мягкая волна по тексту, пока агент работает; новый текст въезжает ───── */
+.row.ticker .name { position: relative; }
+.row.ticker.live .name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--bg) 62%, transparent) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: sweep-x 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.row.ticker.ticker-new .name { animation: type-in 0.55s var(--ease-out) both; animation-delay: var(--d-ticker-new, 0ms); }
+.row.ticker.ticker-new > .ico { animation: pop 0.5s var(--spring) both; animation-delay: var(--d-ticker-new, 0ms); }
+@keyframes type-in { from { opacity: 0; transform: translateX(-8px); } }
+
+/* ── события строк (классы ставит motion.ts) ──────────────────────────────────────────────── */
+.row[data-k], .feed > .row { position: relative; }
+.row[data-k]::after { content: ''; position: absolute; inset: 0; background: var(--blue); opacity: 0; pointer-events: none; }
+/* строка, которой на экране не было: развернули «Готово», «Показать ещё», другая вкладка, новая запись */
+.screen .row.enter { animation: rise-in 0.36s var(--ease-out) both; animation-delay: var(--d-enter, 0ms); }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+/* новое и поменявшееся — вспышка */
+.row.is-new::after { animation: flash 1.6s ease-out both; animation-delay: var(--d-is-new, 0ms); }
+.row.changed::after { animation: flash 1.6s ease-out both; animation-delay: var(--d-changed, 0ms); }
+.row.became-working::after { animation: flash 1.6s ease-out both; animation-delay: var(--d-became-working, 0ms); }
+.row.became-working > .ico { animation: pop 0.5s var(--spring) both; animation-delay: var(--d-became-working, 0ms); }
+/* тикет готов: зелёная вспышка, галочка выскакивает и рисуется */
+.row.became-done::after { background: var(--green); animation: flash 1.6s ease-out both; animation-delay: var(--d-became-done, 0ms); }
+.row.became-done > .ico svg { animation: pop 0.55s var(--spring) both; animation-delay: var(--d-became-done, 0ms); }
+.row.became-done > .ico svg path { stroke-dasharray: 24; animation: draw 0.6s var(--ease-out) both; animation-delay: calc(var(--d-became-done, 0ms) + 120ms); }
+/* застрял или заблокирован: красная вспышка и значок вздрагивает */
+.row.became-stuck::after { background: var(--red); animation: flash 1.6s ease-out both; animation-delay: var(--d-became-stuck, 0ms); }
+.row.became-stuck > .ico { animation: shake 0.6s ease-in-out both; animation-delay: var(--d-became-stuck, 0ms); }
+/* счётчик группы поменялся */
+.group-h.bump .pill { animation: bump 0.5s var(--spring); animation-delay: var(--d-bump, 0ms); }
+@keyframes flash { 0% { opacity: 0; } 14% { opacity: 0.16; } 100% { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes draw { from { stroke-dashoffset: 24; } }
+@keyframes shake {
+  0%, 100% { transform: none; }
+  18% { transform: translateX(-3px) rotate(-8deg); }
+  36% { transform: translateX(3px) rotate(6deg); }
+  54% { transform: translateX(-2px) rotate(-3deg); }
+  72% { transform: translateX(1px); }
+}
+@keyframes bump { 35% { transform: scale(1.35); } }
+
+/* ── лента (активность, история тикета): точки на тонкой линии, свежая — синяя ───────────── */
+.feed > .row::before { content: ''; position: absolute; left: calc(var(--pad) + var(--plain) / 2 - 0.5px); top: 0; bottom: 0; width: 1px; background: var(--line); }
+.feed > .row:first-child::before { top: 18px; }
+.feed > .row:last-child::before { bottom: auto; height: 18px; }
+.feed > .row:only-child::before { display: none; }
+.feed .ico.plain .dot { position: relative; box-shadow: 0 0 0 3px var(--bg); }
+.feed > .row:first-child .ico.plain .dot { background: var(--blue); }
+
+/* ── этапы тикета Build → Review → Fixes → Verify ─────────────────────────────────────────── */
+.stages { display: flex; gap: 4px; margin: 12px var(--pad) 0; padding: 0; list-style: none; }
+.stages li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.stages li > i { position: relative; display: block; height: 4px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--fg) 12%, transparent); }
+.stages li.past > i { background: var(--blue); }
+.stages li.now > i { background: color-mix(in srgb, var(--blue) 45%, transparent); }
+.stages li.now { color: var(--fg); font-weight: 560; }
+.stages li > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.stages.live li.now > i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  transform: translateX(-100%);
+  animation: sweep-x 2.4s ease-in-out infinite;
+}
+
+/* ── пустое состояние: картинка-доска, крупная строка, команды-примеры с копированием ───────── */
+.hello { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 18px var(--pad) 10px; }
+.hello-art { margin-bottom: 8px; }
+.art { display: block; width: 72px; height: 56px; overflow: visible; }
+.art-card { fill: var(--card); stroke: var(--line); stroke-width: 1; }
+.art-line { fill: color-mix(in srgb, var(--fg) 14%, transparent); stroke: none; }
+.art-line.dim { fill: color-mix(in srgb, var(--fg) 8%, transparent); }
+.art-done { fill: color-mix(in srgb, var(--green) 16%, transparent); stroke: var(--green); stroke-width: 1.3; }
+.art-check { fill: none; stroke: var(--green); stroke-width: 1.6; stroke-dasharray: 8; animation: draw-8 0.5s var(--ease-out) 0.5s both; }
+@keyframes draw-8 { from { stroke-dashoffset: 8; } }
+.art-track { fill: none; stroke: color-mix(in srgb, var(--blue) 25%, transparent); stroke-width: 1.3; }
+.art-spin { transform-box: view-box; transform-origin: 14px 28px; animation: spin 1.2s linear infinite; }
+.art-arc { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; }
+.art-pending { fill: none; stroke: var(--fill); stroke-width: 1.3; stroke-dasharray: 2 2.2; }
+.art-row { animation: rise-in 0.45s var(--ease-out) both; }
+.art-row.r2 { animation-delay: 0.1s; }
+.art-row.r3 { animation-delay: 0.2s; }
+.hello-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.hello-text { color: var(--muted); font-size: 12.5px; line-height: 1.5; max-width: 48ch; }
+.cmds { display: flex; flex-direction: column; gap: 6px; padding: 4px var(--pad) 4px; }
+.cmd-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 9px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  text-align: left;
+  transition: background-color 0.15s, border-color 0.2s, transform 0.15s var(--ease-out);
+}
+.cmd-chip code { flex: 1 1 auto; min-width: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.cmd-chip code::before { content: '$ '; color: var(--muted); }
+.cmd-chip:hover { background: var(--hover); }
+.cmd-chip:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.cmd-ico { position: relative; flex: none; width: 13px; height: 13px; color: var(--muted); }
+.cmd-ico svg { position: absolute; inset: 0; width: 13px; height: 13px; transition: opacity 0.15s, transform 0.25s var(--spring); }
+.cmd-ico svg + svg { color: var(--green); opacity: 0; transform: scale(0.4); }
+.cmd-chip:hover .cmd-ico { color: var(--fg); }
+.cmd-chip.copied { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.cmd-chip.copied .cmd-ico svg:first-child { opacity: 0; transform: scale(0.4); }
+.cmd-chip.copied .cmd-ico svg + svg { opacity: 1; transform: none; }
+/* кнопки копирования: на мгновение зелёные */
+.icon-btn.copied, .link.copied, .btn.copied { color: var(--green); }
+.icon-btn.copied svg, .link.copied svg, .btn.copied svg { animation: pop 0.35s var(--spring); }
+
+/* ── «Все Маки»: Мак — значок, имя, живая точка связи ───────────────────────────────────── */
+.group-h.host-h { gap: 8px; min-height: 36px; padding-top: 12px; color: var(--fg); font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.host-h .host-ico { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--muted); }
+.host-h .host-ico svg { width: 12px; height: 12px; }
+.host-h.away .label { color: var(--muted); }
+.host-h .right .state { font-size: 12px; font-weight: 400; }
+.dot.live { position: relative; }
+.dot.live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes ping { 0% { opacity: 0.55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(2.8); } }
+
+/* ── вопрос: буква варианта в плашке, рекомендованный — синий, ваш ответ — зелёный ───────── */
+.row.opt > .ico.plain { width: 20px; height: 20px; margin-top: -1px; border-radius: 6px; background: var(--soft); color: var(--muted); font-family: var(--mono); font-size: 11px; }
+.row.opt.rec > .ico.plain { background: color-mix(in srgb, var(--blue) 15%, transparent); color: var(--blue); }
+.row.opt.picked > .ico.plain { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.chip.rec { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+.chip.picked { background: color-mix(in srgb, var(--green) 15%, transparent); color: var(--green); }
+.ico.ok svg path { stroke-dasharray: 24; }
+.tail > .ico.ok svg { animation: pop 0.45s var(--spring) both; }
+.tail > .ico.ok svg path { animation: draw 0.5s var(--ease-out) 0.1s both; }
+/* выбранная настройка: галочка рисуется */
+.choice.on .check svg path { stroke-dasharray: 24; animation: draw 0.4s var(--ease-out) both; }
+
+/* ── отклик на наведение и нажатие ──────────────────────────────────────────────────────── */
+button.row.go, .row.go { transition: background-color 0.15s ease; }
+.row.go:active { background: color-mix(in srgb, var(--fg) 9%, transparent); }
+.chev svg { transition: transform 0.2s var(--ease-out); }
+.row.go:hover > .chev svg { transform: translateX(2px); }
+.btn, .icon-btn, .qa, .back, .link, .seg button { transition: background-color 0.15s, color 0.15s, opacity 0.15s, box-shadow 0.15s, transform 0.15s var(--ease-out); }
+.btn:active:not(:disabled), .icon-btn:active:not(:disabled), .qa:active:not(:disabled), .cmd-chip:active { transform: scale(0.96); }
+.icon-btn svg { transition: transform 0.4s var(--ease-out); }
+.head .tools .icon-btn:hover svg { transform: rotate(-8deg); }
+.head .tools .icon-btn[data-to='settings']:hover svg { transform: rotate(60deg); }
+.back svg { transition: transform 0.2s var(--ease-out); }
+.back:hover svg { transform: translateX(-2px); }
+.qa svg { transition: opacity 0.12s, transform 0.2s var(--ease-out); }
+.qa:hover svg { transform: translateY(-1px); }
+.qa.rec { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 22%, transparent); }
+
+/* ── всплывашка: точка цвета итога, мягкий подъём ───────────────────────────────────────── */
+.toast { display: flex; align-items: center; gap: 8px; transform: translate(-50%, 10px) scale(0.97); transition: opacity 0.2s, transform 0.32s var(--spring); }
+.toast.show { transform: translate(-50%, 0) scale(1); }
+.toast::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+.toast.t-ok::before { background: var(--green); }
+.toast.t-error::before { background: var(--red); }
