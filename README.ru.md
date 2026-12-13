@@ -46,7 +46,7 @@
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.1.0 --json
+orca plugin install "$repo" --ref v1.1.1 --json
 ```
 
 Orca покажет издателя и запрошенные права. Проверьте их и, если согласны, выполните команду подтверждения из ответа Orca. Не добавляйте токены в адрес репозитория.
@@ -79,4 +79,4 @@ Orca покажет издателя и запрошенные права. Пр�
 
 [Разработка и тесты](DEVELOPMENT.ru.md) · [Манифест](orca-plugin.json) · [Лицензия MIT](LICENSE)
 
-Основано на плагине Paseo Progress Стива Кастанеды (Steve Castaneda). Использованы [Geist](licenses/Geist.txt) и [Lucide](licenses/Lucide.txt).
+В основе — [плагин Paseo Progress Стива Кастанеды (Steve Castaneda)](licenses/Progress.txt). Использованы [Geist](licenses/Geist.txt) и [Lucide](licenses/Lucide.txt).

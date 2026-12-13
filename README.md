@@ -46,7 +46,7 @@ Copy the repository’s clone URL from **Code** on GitHub. Run the first line, p
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.1.0 --json
+orca plugin install "$repo" --ref v1.1.1 --json
 ```
 
 Orca displays the publisher, requested access and an approval command. Review them before running that command. Keep credentials out of the URL.
@@ -79,4 +79,4 @@ Run history stays outside the repository by default. Saving runs into a project 
 
 [Development and tests](DEVELOPMENT.md) · [Manifest](orca-plugin.json) · [MIT license](LICENSE)
 
-Adapted from the Paseo Progress plugin by Steve Castaneda. Includes [Geist](licenses/Geist.txt) and [Lucide](licenses/Lucide.txt).
+Adapted from the [Paseo Progress plugin by Steve Castaneda](licenses/Progress.txt). Includes [Geist](licenses/Geist.txt) and [Lucide](licenses/Lucide.txt).

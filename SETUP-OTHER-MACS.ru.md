@@ -11,7 +11,7 @@
 3. Откройте эту папку в терминале и выполните команды.
 
 ```sh
-git switch --detach v1.1.0
+git switch --detach v1.1.1
 orca plugin validate . --json
 orca plugin dev load "$PWD" --json
 ```

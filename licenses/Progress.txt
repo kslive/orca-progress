@@ -1,0 +1,1 @@
+Orca port: adapted from the Paseo Progress plugin by Steve Castaneda; the original copyright and this license apply to the ported code.
