@@ -1,3 +1,4 @@
+import { language, tr } from '../shared/i18n.ts'
 // Вкладка подключается к 127.0.0.1 на том Маке, где работает её браузер.
 // Если файл на этом же Маке, читаем с диска. Иначе получаем куски через progress.snapshot.
 // Ссылка — случайный токен на одно вложение; у папки — список её файлов и файлы внутри.
@@ -156,14 +157,14 @@ export class RemoteStream {
   }
 
   private async serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    if (req.method !== 'GET' && req.method !== 'HEAD') return plain(res, 405, 'Только чтение')
+    if (req.method !== 'GET' && req.method !== 'HEAD') return plain(res, 405, tr('Только чтение'))
     // Другой сайт через свой DNS на 127.0.0.1 сюда не попадёт: имя хоста должно быть нашим.
-    if (req.headers.host !== `127.0.0.1:${this.port}`) return plain(res, 403, 'Чужой адрес')
+    if (req.headers.host !== `127.0.0.1:${this.port}`) return plain(res, 403, tr('Чужой адрес'))
     const [, token = '', ...rest] = new URL(req.url ?? '/', 'http://localhost').pathname.split('/')
     const link = this.links.get(token)
     if (!link || Date.now() - link.used > IDLE_MS) {
       this.links.delete(token)
-      return plain(res, 404, 'Ссылка устарела — откройте файл из панели «Прогресс» ещё раз')
+      return plain(res, 404, tr('Ссылка устарела — откройте файл из панели «Прогресс» ещё раз'))
     }
     res.setHeader('Referrer-Policy', 'no-referrer')
     link.used = Date.now()
@@ -171,15 +172,15 @@ export class RemoteStream {
     try {
       parts = rest.map((part) => decodeURIComponent(part))
     } catch {
-      return plain(res, 400, 'Плохой адрес')
+      return plain(res, 400, tr('Плохой адрес'))
     }
     const inner = parts.filter(Boolean).join('/')
     if (!link.source.folder) {
       if (inner === link.name) return this.file(req, res, link.source, null, link.name)
-      if (link.source.asText || !/\.html?$/i.test(link.name) || !safeInner(inner)) return plain(res, 404, 'Нет такого файла')
+      if (link.source.asText || !/\.html?$/i.test(link.name) || !safeInner(inner)) return plain(res, 404, tr('Нет такого файла'))
       return this.file(req, res, link.source, inner, inner.split('/').at(-1)!)
     }
-    if (inner && !safeInner(inner)) return plain(res, 400, 'Плохой путь внутри папки')
+    if (inner && !safeInner(inner)) return plain(res, 400, tr('Плохой путь внутри папки'))
     const directory = parts.length === 0 || parts[parts.length - 1] === ''
     if (directory) return this.listing(req, res, link, inner || null)
     return this.file(req, res, link.source, inner, parts[parts.length - 1])
@@ -192,14 +193,14 @@ export class RemoteStream {
     } catch (error) {
       return plain(res, 404, describe(error))
     }
-    const title = inner ? `${link.name ? `${link.name}/` : ''}${inner}` : link.name || 'Папка'
+    const title = inner ? `${link.name ? `${link.name}/` : ''}${inner}` : link.name || tr('Папка')
     const rows = list.entries
       .map((entry) => {
         const href = `${encodeURIComponent(entry.name)}${entry.folder ? '/' : ''}`
         return `<li class="${entry.folder ? 'dir' : 'file'}"><a href="${esc(href)}">${esc(entry.name)}${entry.folder ? '/' : ''}</a></li>`
       })
       .join('')
-    const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>
+    const html = `<!doctype html><html lang="${language()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>
 :root{color-scheme:light dark;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 body{margin:0 auto;max-width:860px;padding:28px 24px}
 h1{font-size:17px;font-weight:600;margin:0 0 4px}p{margin:0 0 18px;opacity:.6}
@@ -207,16 +208,14 @@ ul{list-style:none;margin:0;padding:0;border:1px solid color-mix(in srgb,current
 li+li{border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}
 a{display:block;padding:9px 14px;color:inherit;text-decoration:none}a:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
 li.dir a{font-weight:600}li.dir a::before{content:'▸ ';opacity:.5}
-</style></head><body><h1>${esc(title)}</h1><p>Папка на другом Маке · файлы открываются потоком</p><ul>${inner ? '<li class="dir"><a href="../">..</a></li>' : ''}${rows}</ul>${
-      list.truncated ? `<p>Показаны первые ${list.entries.length} файлов.</p>` : ''
-    }</body></html>`
+</style></head><body><h1>${esc(title)}</h1><p>${tr('Папка на другом Маке · файлы открываются потоком')}</p><ul>${inner ? '<li class="dir"><a href="../">..</a></li>' : ''}${rows}</ul>${list.truncated ? `<p>${tr('Показаны первые {0} файлов.', list.entries.length)}</p>` : ''}</body></html>`
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
     res.end(req.method === 'HEAD' ? undefined : html)
   }
 
   private async file(req: IncomingMessage, res: ServerResponse, source: StreamSource, inner: string | null, name: string): Promise<void> {
     const range = parseRange(req.headers.range)
-    if (range === 'bad') return plain(res, 416, 'Плохой диапазон')
+    if (range === 'bad') return plain(res, 416, tr('Плохой диапазон'))
     let first: Chunk
     try {
       let start = range?.start ?? 0
@@ -296,7 +295,7 @@ li.dir a{font-weight:600}li.dir a::before{content:'▸ ';opacity:.5}
         const { offset, promise } = pending.shift()!
         const piece = await promise
         const rewritten = mtimeMs !== undefined && piece.mtimeMs !== mtimeMs
-        if (piece.size !== size || rewritten || piece.offset !== offset || !piece.bytes.length) throw new Error('Файл на том Маке изменился, пока шёл поток')
+        if (piece.size !== size || rewritten || piece.offset !== offset || !piece.bytes.length) throw new Error(tr('Файл на том Маке изменился, пока шёл поток'))
         await write(piece.bytes.subarray(0, end - offset + 1))
         ask()
       }

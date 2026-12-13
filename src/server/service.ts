@@ -1,3 +1,4 @@
+import { tr, language } from '../shared/i18n.ts'
 // Всё, что воркер отвечает панели и другим Макам (перенос P/server/dashboard.ts, runs.ts и index.ts
 // в части обработчиков). Мост к Orca передаётся снаружи, так что тесты подставляют подделки.
 import { createHash } from 'node:crypto'
@@ -37,9 +38,9 @@ export type Opened = { opened: 'tab' | 'editor' | 'finder'; note?: string }
 export type SaveRunsInfo = { root: string | null; git: boolean; folder: string | null }
 
 const FOLDER_ERRORS: Record<string, string> = {
-  'Choose a folder': 'Напишите папку',
-  'Choose a folder inside the repo': 'Папка должна быть внутри репозитория',
-  'Choose a folder outside .git': 'Папка не может быть внутри .git'
+  get 'Choose a folder'() { return tr('Напишите папку') },
+  get 'Choose a folder inside the repo'() { return tr('Папка должна быть внутри репозитория') },
+  get 'Choose a folder outside .git'() { return tr('Папка не может быть внутри .git') }
 }
 
 // Путь для editor.open: Orca принимает только путь внутри пространства, относительный, без «..».
@@ -125,7 +126,7 @@ export class Refused extends Error {
 const text = (value: unknown): string | undefined => (typeof value === 'string' && value ? value : undefined)
 
 function sessionOf(input: Record<string, unknown>): string {
-  if (!isSessionId(input.sessionId)) throw new InvalidInput('sessionId: id чата Orca')
+  if (!isSessionId(input.sessionId)) throw new InvalidInput(tr('sessionId: id чата Orca'))
   return input.sessionId
 }
 
@@ -140,7 +141,7 @@ export class ProgressService {
       const request = { sessionId: source.sessionId, ref: inner ? `${source.ref}/${inner}` : source.ref }
       if (!source.environment) return this.folder(request)
       const reply = (await this.deps.remote(source.environment, { op: 'folder', ...request })) as Partial<FolderReply> | null
-      if (!Array.isArray(reply?.entries)) throw new Refused('«Прогресс» на том Маке старой версии и не показывает папки. Обновите его там.')
+      if (!Array.isArray(reply?.entries)) throw new Refused(tr('«Прогресс» на том Маке старой версии и не показывает папки. Обновите его там.'))
       return { entries: reply.entries, truncated: reply.truncated === true }
     }
   })
@@ -182,12 +183,12 @@ export class ProgressService {
   // Список прежних результатов запрашивается отдельно, без истории сообщений и статусов.
   async earlier(input: Record<string, unknown>) {
     const { results } = await readProgress(sessionOf(input), this.now(), this.deps.home)
-    if (!results || input.resultRun !== results.run) throw new Refused('Задача сменилась. Откройте список ещё раз.')
+    if (!results || input.resultRun !== results.run) throw new Refused(tr('Задача сменилась. Откройте список ещё раз.'))
     const offset = input.offset ?? 0
     if (typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0) throw new InvalidInput('offset')
     const entries = [...results.earlier.values()].reverse().slice(offset, offset + 10)
     while (entries.length && jsonBytes(entries) > REPLY_MAX) entries.pop()
-    if (!entries.length && offset < results.earlier.size) throw new Refused('Описание результата слишком большое')
+    if (!entries.length && offset < results.earlier.size) throw new Refused(tr('Описание результата слишком большое'))
     return { entries, total: results.earlier.size }
   }
 
@@ -221,7 +222,7 @@ export class ProgressService {
 
   // Этот Мак и парные: у каждого свои прогоны. Парные — через плагин на той стороне (кеш 20 с).
   async allRuns(force = false): Promise<HostRuns[]> {
-    const hosts = await this.deps.hosts().catch(() => [{ id: 'local', label: 'Этот Mac', environment: null }])
+    const hosts = await this.deps.hosts().catch(() => [{ id: 'local', label: tr('Этот Mac'), environment: null }])
     return Promise.all(
       hosts.map(async (host): Promise<HostRuns> => {
         if (!host.environment) return { id: host.id, label: host.label, local: true, status: 'online', runs: await this.localRuns(), chatsKnown: this.chatsKnown() }
@@ -277,28 +278,28 @@ export class ProgressService {
     const older = scoped && scoped[2] !== results?.run
     const archived = older ? results?.earlier.get(base) : undefined
     const attachment = archived ? deliverableAttachment(archived) : older ? null : findAttachment(dashboard, scoped?.[1] ?? base)
-    if (!attachment?.path) throw new InvalidInput('Нет такого файла в прогоне')
+    if (!attachment?.path) throw new InvalidInput(tr('Нет такого файла в прогоне'))
     const stableRef = results?.run && /^D\d+$/.test(base) ? `${base}@${results.run}${inner ? '/' + inner : ''}` : ref
-    if (!root) throw new Refused('Неизвестна папка проекта этого чата')
-    if (inner && !safeInner(inner)) throw new InvalidInput('Плохой путь внутри папки')
+    if (!root) throw new Refused(tr('Неизвестна папка проекта этого чата'))
+    if (inner && !safeInner(inner)) throw new InvalidInput(tr('Плохой путь внутри папки'))
     let full = isAbsolute(attachment.path) ? attachment.path : await this.relativeTarget(attachment.path, [root, ...roots])
     if (inner) {
       // Ссылка на файл за пределами папки не входит в выданный для этой папки адрес.
       const baseDir = await realpath(full).catch(() => null)
       const child = await realpath(join(full, inner)).catch(() => null)
-      if (!baseDir || !child) throw new Refused('Файла нет на диске')
-      if (outside(relative(baseDir, child))) throw new Refused('Ссылка ведёт вне папки результата')
+      if (!baseDir || !child) throw new Refused(tr('Файла нет на диске'))
+      if (outside(relative(baseDir, child))) throw new Refused(tr('Ссылка ведёт вне папки результата'))
       full = child
     }
     const areas = (await Promise.all([root, ...roots].map((dir) => realpath(dir).catch(() => null)))).filter((dir): dir is string => dir !== null)
     const check = async (path: string, why: 'read' | 'reveal'): Promise<string> => {
       const real = await realpath(path).catch(() => null)
-      if (!real) throw new Refused('Файла нет на диске')
+      if (!real) throw new Refused(tr('Файла нет на диске'))
       const area = areas.find((dir) => !outside(relative(dir, real)))
       // Агент выбирает пути сам; репозиторий, который он читал, мог подсунуть путь к ключам SSH.
-      if (inGitFolder(area ? relative(area, real) : real)) throw new Refused('Файл из папки .git — Прогресс его не открывает')
+      if (inGitFolder(area ? relative(area, real) : real)) throw new Refused(tr('Файл из папки .git — Прогресс его не открывает'))
       if (!area && why === 'read' && !(await this.inAgentScratch(real)) && !(await this.inUserFiles(real)))
-        throw new Refused('Файл вне папки проекта и вне ваших обычных папок — Прогресс его не открывает. Его можно показать в Finder.')
+        throw new Refused(tr('Файл вне папки проекта и вне ваших обычных папок — Прогресс его не открывает. Его можно показать в Finder.'))
       return real
     }
     if (href === undefined) {
@@ -309,11 +310,11 @@ export class ProgressService {
     // Ссылка из Markdown-файла: только та, что правда есть в этом файле (тем же разбором, что у превью),
     // и только относительная — иначе запрос с любым href читал бы любой файл в папке проекта.
     const source = await check(full, 'read')
-    if (textFormat(source) !== 'markdown' || (await stat(source)).isDirectory()) throw new Refused('Ссылки открываются только из Markdown-файла')
+    if (textFormat(source) !== 'markdown' || (await stat(source)).isDirectory()) throw new Refused(tr('Ссылки открываются только из Markdown-файла'))
     const body = (await readHead(source, TEXT_PREVIEW_MAX)).toString('utf8')
-    if (!markdownTargets(body).some((entry) => entry.href === href)) throw new Refused('В этом файле нет такой ссылки')
+    if (!markdownTargets(body).some((entry) => entry.href === href)) throw new Refused(tr('В этом файле нет такой ссылки'))
     const target = linkTarget(href)
-    if (!target) throw new InvalidInput('Это не ссылка на файл')
+    if (!target) throw new InvalidInput(tr('Это не ссылка на файл'))
     const real = await check(resolve(dirname(source), target), purpose)
     return { path: real, folder: (await stat(real)).isDirectory(), root: areas[0] ?? root, stableRef }
   }
@@ -379,13 +380,13 @@ export class ProgressService {
       // Код и текст — только редактором Orca. Вкладка браузера тут не годится: страница запустила бы
       // свои скрипты вместо показа кода, а .ts или .json браузер скачал бы.
       const inside = await this.inWorkspace(path, workspaceId)
-      let note = 'Файл вне пространства чата, редактор Orca его не откроет — показал в Finder'
+      let note = tr('Файл вне пространства чата, редактор Orca его не откроет — показал в Finder')
       if (inside && workspaceId) {
         try {
           await this.deps.openFile({ path: inside, workspaceId, how: 'editor' })
           return { opened: 'editor' }
         } catch {
-          note = 'Редактор Orca не открыл файл — показал его в Finder'
+          note = tr('Редактор Orca не открыл файл — показал его в Finder')
         }
       }
       await this.deps.openFile({ path, workspaceId: null, how: 'reveal' })
@@ -410,23 +411,23 @@ export class ProgressService {
     const ref = text(input.ref)
     if (!ref) throw new InvalidInput('ref')
     const { path, folder } = await this.locate(sessionId, ref)
-    if (folder) throw new Refused('Это папка')
+    if (folder) throw new Refused(tr('Это папка'))
     // source: код страницы или SVG текстом (копия с другого Мака не открывается в редакторе).
     const source = input.source === true && hasSource(path)
     const mime = imageMimeType(path)
     const info = await stat(path)
-    if (!info.isFile()) throw new Refused('Можно открыть только обычный файл')
+    if (!info.isFile()) throw new Refused(tr('Можно открыть только обычный файл'))
     const size = info.size
     if (mime && !/svg/.test(mime) && !source) {
       if (size > IMAGE_PREVIEW_MAX) {
         const thumb = await imageThumbnail(path, IMAGE_PREVIEW_MAX)
-        if (!thumb) throw new Refused('Картинка не помещается в превью. Откройте её во весь экран.')
+        if (!thumb) throw new Refused(tr('Картинка не помещается в превью. Откройте её во весь экран.'))
         return { kind: 'image', dataUrl: `data:image/jpeg;base64,${thumb.toString('base64')}` }
       }
       return { kind: 'image', dataUrl: `data:${mime};base64,${(await readFile(path)).toString('base64')}` }
     }
     const format = source ? 'text' : textFormat(path)
-    if (!format) throw new Refused('Превью только для картинок и текста')
+    if (!format) throw new Refused(tr('Превью только для картинок и текста'))
     const head = await readHead(path, TEXT_PREVIEW_MAX)
     let body = head.toString('utf8')
     // Текст с кавычками и переносами в JSON растёт: укорачиваем, пока ответ не влезет.
@@ -461,7 +462,7 @@ export class ProgressService {
     const ref = text(input.ref)
     if (!ref) throw new InvalidInput('ref')
     const { path, folder } = await this.locate(sessionId, ref)
-    if (!folder) throw new Refused('Это не папка')
+    if (!folder) throw new Refused(tr('Это не папка'))
     const listed = await readdir(path, { withFileTypes: true })
     const entries = (
       await Promise.all(
@@ -474,7 +475,7 @@ export class ProgressService {
             folder: entry.isDirectory() || (entry.isSymbolicLink() && (await stat(join(path, entry.name)).then((info) => info.isDirectory()).catch(() => false)))
           }))
       )
-    ).sort((a, b) => Number(b.folder) - Number(a.folder) || a.name.localeCompare(b.name, 'ru', { numeric: true }))
+    ).sort((a, b) => Number(b.folder) - Number(a.folder) || a.name.localeCompare(b.name, language(), { numeric: true }))
     const shown = entries.slice(0, FOLDER_MAX)
     return { entries: shown.map((entry) => ({ ref: entryRef(ref, entry.name), name: entry.name, folder: entry.folder })), truncated: entries.length > shown.length }
   }
@@ -494,10 +495,10 @@ export class ProgressService {
     const length = input.length === undefined ? STREAM_CHUNK : Number(input.length)
     if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 1) throw new InvalidInput('offset, length')
     const { path: file, folder } = await this.locate(sessionId, ref, 'read', typeof input.href === 'string' ? input.href : undefined)
-    if (folder) throw new Refused('Это папка: её файлы открываются по одному')
+    if (folder) throw new Refused(tr('Это папка: её файлы открываются по одному'))
     const path = input.asset === undefined ? file : await reportAsset(file, input.asset)
     const info = await stat(path)
-    if (!info.isFile()) throw new Refused('Можно открыть только обычный файл')
+    if (!info.isFile()) throw new Refused(tr('Можно открыть только обычный файл'))
     const size = info.size
     const piece = offset >= size ? Buffer.alloc(0) : await readHead(path, Math.min(length, STREAM_CHUNK), offset)
     return { name: basename(path), size, mtimeMs: info.mtimeMs, offset, bytes: piece, path }
@@ -516,9 +517,9 @@ export class ProgressService {
     if (!source.environment) return this.localChunk(request)
     const reply = (await this.deps.remote(source.environment, request)) as Partial<FetchReply> | null
     if (!reply || typeof reply.base64 !== 'string' || typeof reply.name !== 'string' || typeof reply.size !== 'number' || typeof reply.offset !== 'number')
-      throw new Refused('«Прогресс» на том Маке старой версии и не отдаёт файлы. Обновите его там.')
+      throw new Refused(tr('«Прогресс» на том Маке старой версии и не отдаёт файлы. Обновите его там.'))
     // Старый fetch не знает asset и вместо картинки возвращает саму страницу.
-    if (inner && !source.folder && reply.name !== basename(inner)) throw new Refused('Нет такого вложения в отчёте')
+    if (inner && !source.folder && reply.name !== basename(inner)) throw new Refused(tr('Нет такого вложения в отчёте'))
     return {
       name: reply.name,
       size: reply.size,
@@ -593,7 +594,7 @@ export class ProgressService {
       }
     }
     await this.openStream({ ...source, asText: way === 'editor' }, name)
-    if (way === 'finder') return { opened: 'tab', note: 'Такой файл Orca не показывает — вкладка предложит его сохранить' }
+    if (way === 'finder') return { opened: 'tab', note: tr('Такой файл Orca не показывает — вкладка предложит его сохранить') }
     return { opened: 'tab' }
   }
 
@@ -609,8 +610,8 @@ export class ProgressService {
   async setSaveRuns(input: Record<string, unknown>): Promise<SaveRunsInfo> {
     const sessionId = sessionOf(input)
     const { root } = await readProgress(sessionId, this.now(), this.deps.home)
-    if (!root) throw new Refused('Неизвестна папка проекта этого чата')
-    if (!(await inGitRepo(root))) throw new Refused('Папка чата — не git-репозиторий')
+    if (!root) throw new Refused(tr('Неизвестна папка проекта этого чата'))
+    if (!(await inGitRepo(root))) throw new Refused(tr('Папка чата — не git-репозиторий'))
     const raw = input.folder === null ? null : text(input.folder)
     if (raw === undefined) throw new InvalidInput('folder')
     if (raw !== null) {
@@ -618,7 +619,7 @@ export class ProgressService {
       if ('error' in checked) throw new InvalidInput(FOLDER_ERRORS[checked.error] ?? checked.error)
     }
     const folder = await setHistoryFolder(root, raw).catch((failure: Error) => {
-      throw new Refused(/git/i.test(failure.message) ? 'Не удалось записать настройку в git этого репозитория' : failure.message)
+      throw new Refused(/git/i.test(failure.message) ? tr('Не удалось записать настройку в git этого репозитория') : failure.message)
     })
     return { root, git: true, folder }
   }
@@ -700,7 +701,7 @@ export class ProgressService {
     if (focused) {
       const report = await attention(focused).catch(() => null)
       const pill = pillFor(report, this.deps.chat(focused)?.state === 'working')
-      if (pill) return { pill, tooltip: 'Прогресс этого чата — открыть панель', aggregate: false }
+      if (pill) return { pill, tooltip: tr('Прогресс этого чата — открыть панель'), aggregate: false }
     }
     let questions = 0
     let stuck = 0
@@ -714,13 +715,13 @@ export class ProgressService {
       if (report.questions || report.stuck) chats += 1
     }
     const pill = pillFor({ configured: true, questions, stuck, run: 'closed', panelOpened: true }, false)
-    return { pill, tooltip: pill ? `Ждут вас в чатах: ${chats} — открыть «Прогресс»` : 'Прогресс — открыть панель', aggregate: true }
+    return { pill, tooltip: pill ? tr('Ждут вас в чатах: {0} — открыть «Прогресс»', chats) : tr('Прогресс — открыть панель'), aggregate: true }
   }
 }
 
 // Отчёт может ссылаться на свои иллюстрации и данные. Это не доступ ко всей папке.
 async function reportAsset(page: string, asset: unknown): Promise<string> {
-  const missing = () => new Refused('Нет такого вложения в отчёте')
+  const missing = () => new Refused(tr('Нет такого вложения в отчёте'))
   if (typeof asset !== 'string' || !/\.html?$/i.test(page) || !safeInner(asset) ||
       !/\.(png|jpe?g|gif|webp|mp4|m4v|mov|webm|mp3|wav|m4a|json|pdf|css)$/i.test(asset) ||
       asset.split(/[\\/]/).some((part) => part.startsWith('.') || part === 'Library')) throw missing()

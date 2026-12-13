@@ -1,3 +1,5 @@
+**English** · [Russian](DEVELOPMENT.ru.md)
+
 # Progress development
 
 Orca loads the TypeScript entry points in [the manifest](orca-plugin.json) directly. Clone this repository into its own folder. No sibling repositories or runtime package installation are required.
@@ -17,6 +19,12 @@ npm run check
 Validation and inspection are static. Only run tests on code you trust. The server tests exercise the CLI and MCP in temporary home directories. Panel fixtures cover run navigation, replies and file previews.
 
 The type check generates `.orca/types` and installs the pinned compiler dependencies in a temporary directory. Orca rejects symbolic links inside plugin folders, including links in `node_modules/.bin`. Keep development packages outside the checkout. The HTML panel needs a separate visual check because `plugin check` only renders components panels.
+
+## Check both languages
+
+The language preference is `auto`, `en` or `ru`. The panel reports Orca’s UI language to its worker. Before a panel opens, the worker falls back to the system locale. An explicit selection overrides both. Orca’s own settings and command list use static bilingual labels.
+
+Keep translations in [the message table](src/shared/messages.ts). Interpolate names and paths after translation. Test both panel languages, switch back to automatic mode, then reopen the panel and check the status bar.
 
 ## Updates
 

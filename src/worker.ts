@@ -1,3 +1,5 @@
+import { connectWorkerLanguage } from './shared/locale-worker.ts'
+import { tr } from './shared/i18n.ts'
 // Воркер плагина «Прогресс» (перенос серверной части P/server/index.ts на Orca):
 // - раскладывает лаунчеры orca-progress / orca-progress-mcp и навык orca-progress;
 // - копирует настройку «режим вопросов» в файл, который читают CLI и MCP-сервер;
@@ -73,7 +75,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     try {
       orca.panels.post('progress.changed', payload)
     } catch (error) {
-      orca.log(`progress: панель не услышала: ${describe(error)}`)
+      orca.log(tr('progress: панель не услышала: {0}', describe(error)))
     }
     lastPosted = reason
   }
@@ -107,7 +109,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     }
     const localId = workspaceId ?? (await orca.host.call('workspace.list', {})).workspaces
       .find((row) => row.hostId === 'local' || row.hostId === null)?.id
-    if (!localId) throw new Error('В Orca нет локального пространства для просмотра файла')
+    if (!localId) throw new Error(tr('В Orca нет локального пространства для просмотра файла'))
     await bridge.runOrca([...args, `--worktree=${tabSelector(localId)}`], { timeoutMs: 30_000 })
     await orca.host.call('workspace.open', { workspaceId: localId })
   }
@@ -127,7 +129,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     async openFile({ path, workspaceId, how }) {
       if (how === 'editor') {
         // path здесь уже относительно пространства: другое editor.open не принимает.
-        if (!workspaceId) throw new Error('нет воркспейса')
+        if (!workspaceId) throw new Error(tr('нет воркспейса'))
         await orca.host.call('editor.open', { workspaceId, path })
         return
       }
@@ -180,7 +182,7 @@ export default function activate(orca: OrcaWorkerApi): void {
         void updateStatus()
       }
     } catch (error) {
-      if (!chatsLoaded) orca.log(`progress: список чатов недоступен: ${describe(error)}`)
+      if (!chatsLoaded) orca.log(tr('progress: список чатов недоступен: {0}', describe(error)))
     }
   }
 
@@ -200,13 +202,13 @@ export default function activate(orca: OrcaWorkerApi): void {
             tooltip,
             visible: true
           }
-        : { id: STATUS_ID, text: 'Прогресс', icon: 'gauge' as const, tone: 'neutral' as const, tooltip, visible: true }
+        : { id: STATUS_ID, text: tr('Прогресс'), icon: 'gauge' as const, tone: 'neutral' as const, tooltip, visible: true }
       const key = JSON.stringify(params)
       if (key === lastStatus) return
       lastStatus = key
       await orca.host.call('statusBar.update', params)
     } catch (error) {
-      if ((error as { code?: string }).code !== 'rate_limited') orca.log(`progress: значок не обновился: ${describe(error)}`)
+      if ((error as { code?: string }).code !== 'rate_limited') orca.log(tr('progress: значок не обновился: {0}', describe(error)))
       lastStatus = ''
     }
   }
@@ -228,7 +230,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       remoteHosts = hosts
       void updateStatus()
     } catch (error) {
-      orca.log(`progress: вопросы других Маков не прочитаны: ${describe(error)}`)
+      orca.log(tr('progress: вопросы других Маков не прочитаны: {0}', describe(error)))
     }
   }
 
@@ -238,19 +240,26 @@ export default function activate(orca: OrcaWorkerApi): void {
       const mode = asQuestionMode(await orca.settings.get('questions.mode'))
       await writeQuestionMode(mode)
     } catch (error) {
-      orca.log(`progress: режим вопросов не сохранился: ${describe(error)}`)
+      orca.log(tr('progress: режим вопросов не сохранился: {0}', describe(error)))
     }
   }
   void mirrorSettings()
-  stops.push(() => orca.settings.onDidChange(() => void mirrorSettings().then(() => notify('settings'))).dispose())
+  stops.push(connectWorkerLanguage(orca, () => {
+    void updateStatus()
+    notify('settings')
+  }))
+  const settingsSubscription = orca.settings.onDidChange((event) => {
+    if (event.key !== 'language') void mirrorSettings().then(() => notify('settings'))
+  })
+  stops.push(() => settingsSubscription.dispose())
 
   // ── лаунчеры и навык ──────────────────────────────────────────────────────────────────
   void installAll({ root: pluginRoot(import.meta.url.replace(/\/worker\.ts$/, '/server/install.ts')) })
     .then((report) => {
       if (report.launchers.length || report.skills.length || report.skipped.length)
-        orca.log(`progress: лаунчеры ${report.launchers.join(', ') || '—'}; навык ${report.skills.join(', ') || '—'}; пропущено (чужое) ${report.skipped.join(', ') || '—'}`)
+        orca.log(tr('progress: лаунчеры {0}; навык {1}; пропущено (чужое) {2}', report.launchers.join(', ') || '—', report.skills.join(', ') || '—', report.skipped.join(', ') || '—'))
     })
-    .catch((error) => orca.log(`progress: лаунчеры и навык не разложены: ${describe(error)}`))
+    .catch((error) => orca.log(tr('progress: лаунчеры и навык не разложены: {0}', describe(error))))
 
   // ── папка прогресса ───────────────────────────────────────────────────────────────────
   let debounce: ReturnType<typeof setTimeout> | null = null
@@ -275,9 +284,9 @@ export default function activate(orca: OrcaWorkerApi): void {
         if (file === 'panel-view.json') void viewChanged()
         else if (!file || /progress\.jsonl|panel-opened|answers\.json/.test(String(file))) changed()
       })
-      watcher.on('error', (error) => orca.log(`progress: слежение за папкой прогресса остановилось: ${describe(error)}`))
+      watcher.on('error', (error) => orca.log(tr('progress: слежение за папкой прогресса остановилось: {0}', describe(error))))
     } catch (error) {
-      orca.log(`progress: не слежу за папкой прогресса: ${describe(error)}`)
+      orca.log(tr('progress: не слежу за папкой прогресса: {0}', describe(error)))
     }
   }
   armWatcher()
@@ -316,7 +325,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const fromCache = hostsCache !== null && Date.now() - hostsCache.at < HOSTS_CACHE_MS
     let host = (await hostsList(false)).find((entry) => entry.id === hostId)
     if (!host && fromCache) host = (await hostsList(true)).find((entry) => entry.id === hostId)
-    if (!host?.environment) throw Object.assign(new Error('Этот Мак сейчас не на связи'), { code: 'unavailable' })
+    if (!host?.environment) throw Object.assign(new Error(tr('Этот Мак сейчас не на связи')), { code: 'unavailable' })
     return host.environment
   }
 
@@ -342,7 +351,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (next === undefined || !followChanged(followed, next)) return
     followed = next
     // Одна строка на переход — по журналу (orca plugin logs local.progress) видно, за каким чатом шла панель.
-    orca.log(`progress: фокус → ${next ? `${next.remote ? `другой Мак ${String(next.hostId).slice(0, 8)}` : 'этот Мак'}, чат ${next.sessionId?.slice(0, 8) ?? '?'}` : 'нет'}`)
+    orca.log(tr('progress: фокус → {0}', next ? tr('{0}, чат {1}', next.remote ? tr('другой Мак {0}', String(next.hostId).slice(0, 8)) : tr('этот Мак'), next.sessionId?.slice(0, 8) ?? '?') : tr('нет')))
     // Чат на другом Маке читаем, не дожидаясь панели: она переключается сразу (заготовка), ответ уже в пути.
     const { sessionId, hostId } = next ?? {}
     if (next?.remote && sessionId && hostId)
@@ -355,7 +364,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   stops.push(focusWatch)
   orca.events.on('workspace.changed', (event) => {
     const workspaceId = event?.context?.workspaceId ?? null
-    if (!workspaceId) orca.log('progress: workspace.changed без пространства — беру то, что окно сохранило открытым')
+    if (!workspaceId) orca.log(tr('progress: workspace.changed без пространства — беру то, что окно сохранило открытым'))
     focusWatch.prefer(workspaceId)
   })
 
@@ -389,17 +398,17 @@ export default function activate(orca: OrcaWorkerApi): void {
   let pendingGoto: (Goto & { at: number }) | null = null
   orca.commands.register('open', async () => {
     const cli = bridge.orcaCli()
-    if (!cli) return 'Не найден CLI Orca'
+    if (!cli) return tr('Не найден CLI Orca')
     const focusedLocal = followed && !followed.remote ? followed.sessionId : null
     const goto = (await service.firstQuestion(focusedLocal).catch(() => null)) ?? remoteFirst
     pendingGoto = goto ? { ...goto, at: Date.now() } : null
-    await run(cli, ['plugin', 'open', installedKey('progress'), '--panel', PANEL_ID]).catch((error) => orca.log(`progress: панель не открылась: ${describe(error)}`))
+    await run(cli, ['plugin', 'open', installedKey('progress'), '--panel', PANEL_ID]).catch((error) => orca.log(tr('progress: панель не открылась: {0}', describe(error))))
     if (goto) {
       try {
         orca.panels.post('progress.goto', goto)
       } catch {}
     }
-    return goto ? `Прогресс: вопрос ${goto.questionId}` : 'Прогресс открыт'
+    return goto ? tr('Прогресс: вопрос {0}', goto.questionId) : tr('Прогресс открыт')
   })
 
   const handle = (name: string, handler: (raw: unknown) => unknown): void => {
@@ -455,7 +464,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (!env) return service.open(o) as never
     // Файл на другом Маке: потоком с того Мака во вкладку Orca (или в редактор Orca, если он в
     // пространстве того Мака). Finder того Мака отсюда не открыть.
-    if (o.reveal === true) throw Object.assign(new Error('Файл лежит на другом Маке — показать его в Finder можно только там'), { code: 'not_permitted' })
+    if (o.reveal === true) throw Object.assign(new Error(tr('Файл лежит на другом Маке — показать его в Finder можно только там')), { code: 'not_permitted' })
     return service.openRemote(String(o.hostId), env, o) as never
   })
 
@@ -471,7 +480,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const env = await hostEnv(o.hostId)
     if (!env) return service.folder(o) as never
     const reply = (await bridge.pluginRequest(env, REMOTE_PLUGIN_KEY, REMOTE_REQUEST, { ...o, op: 'folder' }, 30_000)) as { entries?: unknown }
-    if (!Array.isArray(reply?.entries)) throw Object.assign(new Error('«Прогресс» на том Маке старой версии и не показывает папки. Обновите его там.'), { code: 'unavailable' })
+    if (!Array.isArray(reply?.entries)) throw Object.assign(new Error(tr('«Прогресс» на том Маке старой версии и не показывает папки. Обновите его там.')), { code: 'unavailable' })
     return reply as never
   })
 
@@ -483,7 +492,7 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   handle('saveRuns.set', async (raw) => {
     const o = input(raw)
-    if (await hostEnv(o.hostId)) throw Object.assign(new Error('Чат на другом Маке — папку задают там'), { code: 'not_permitted' })
+    if (await hostEnv(o.hostId)) throw Object.assign(new Error(tr('Чат на другом Маке — папку задают там')), { code: 'not_permitted' })
     return service.setSaveRuns(o) as never
   })
 
@@ -510,7 +519,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       (href !== undefined && typeof href !== 'string') ||
       typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0 ||
       typeof length !== 'number' || !Number.isSafeInteger(length) || length < 1
-    ) throw Object.assign(new Error('Неверные параметры чтения вложения'), { code: 'invalid_params' })
+    ) throw Object.assign(new Error(tr('Неверные параметры чтения вложения')), { code: 'invalid_params' })
 
     const env = await hostEnv(hostId)
     const request = { sessionId, ref, href, offset, length: Math.min(length, MOBILE_FILE_CHUNK_BYTES) }
@@ -523,7 +532,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       reply.offset !== offset || typeof base64 !== 'string' ||
       base64.length > Math.ceil(Math.min(request.length, Math.max(0, size - offset)) / 3) * 4 ||
       (mtimeMs !== undefined && (typeof mtimeMs !== 'number' || !Number.isFinite(mtimeMs)))
-    ) throw Object.assign(new Error('Не удалось прочитать вложение с Мака'), { code: 'unavailable' })
+    ) throw Object.assign(new Error(tr('Не удалось прочитать вложение с Мака')), { code: 'unavailable' })
 
     // Пути на диске не нужны клиенту: следующий кусок снова разрешается по ссылке вложения.
     return { name, size, mtimeMs, offset, base64 }
@@ -531,12 +540,12 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   handle('chat.reveal', async (raw) => {
     const o = input(raw)
-    if (!isSessionId(o.sessionId)) throw Object.assign(new Error('Нет id чата'), { code: 'invalid_params' })
+    if (!isSessionId(o.sessionId)) throw Object.assign(new Error(tr('Нет id чата')), { code: 'invalid_params' })
     if (await hostEnv(o.hostId)) {
       // Чат на другом Маке: открываем его пространство в этом окне Orca (workspace.list + workspace.open).
       const { workspaces } = await orca.host.call('workspace.list', {})
       const workspaceId = findWorkspaceFor(workspaces as WorkspaceRow[], { hostId: String(o.hostId), worktreeId: typeof o.workspaceId === 'string' ? o.workspaceId : null })
-      if (!workspaceId) throw Object.assign(new Error('Пространство этого чата не видно в Orca на этом Маке'), { code: 'unavailable' })
+      if (!workspaceId) throw Object.assign(new Error(tr('Пространство этого чата не видно в Orca на этом Маке')), { code: 'unavailable' })
       await orca.host.call('workspace.open', { workspaceId })
       return { ok: true, workspace: true }
     }
@@ -557,7 +566,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   })
   handle('view.set', async (raw) => {
     const text = JSON.stringify(raw ?? {})
-    if (text.length > 4096) throw Object.assign(new Error('Слишком большое состояние'), { code: 'too_large' })
+    if (text.length > 4096) throw Object.assign(new Error(tr('Слишком большое состояние')), { code: 'too_large' })
     lastView = `${text}\n`
     await writeFileIn(stateRoot(), VIEW_FILE, lastView, { atomic: true, mode: 0o600 })
     return { ok: true }

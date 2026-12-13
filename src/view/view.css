@@ -548,3 +548,15 @@ button.row.go, .row.go { transition: background-color 0.15s ease; }
 .toast::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
 .toast.t-ok::before { background: var(--green); }
 .toast.t-error::before { background: var(--red); }
+
+
+/* Native language picker. The small variant keeps the short code visible. */
+.locale-picker { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; color:inherit; font-size:12px; font-weight:500; }
+.locale-picker select { min-width:0; font:inherit; color:inherit; border:1px solid var(--line); border-radius:6px; background:var(--bg); padding:4px 6px; cursor:pointer; }
+.locale-picker select:focus-visible { outline:2px solid var(--orca-ring, currentColor); outline-offset:2px; }
+.locale-picker.compact { position:relative; flex:none; gap:3px; border-radius:5px; font-size:10px; padding:4px 5px; color:var(--muted); }
+.locale-picker.compact::after { content:''; width:4px; height:4px; border:solid currentColor; border-width:0 1px 1px 0; transform:translateY(-1px) rotate(45deg); }
+.locale-picker.compact select { position:absolute; inset:0; opacity:0; width:100%; height:100%; padding:0; }
+.locale-picker.compact:focus-within { outline:2px solid var(--orca-ring, currentColor); }
+.locale-picker.compact:hover { color:var(--fg); background:var(--hover); }
+.section > .locale-picker { padding: 10px var(--pad); font-size: 13px; }

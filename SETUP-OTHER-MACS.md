@@ -1,6 +1,10 @@
+**English** · [Russian](SETUP-OTHER-MACS.ru.md)
+
 # Progress on paired Macs
 
-Progress groups local and remote runs in **Все Маки** inside Orca. Repeat the sharing setup on every Mac whose runs you want to follow.
+Progress groups local and remote runs in **All Macs** inside Orca. Repeat the sharing setup on every Mac whose runs you want to follow.
+
+The viewing panel uses its own language preference. Chat content and Mac names keep their original spelling.
 
 ## On the Mac sharing its data
 
@@ -9,7 +13,7 @@ Progress groups local and remote runs in **Все Маки** inside Orca. Repeat
 3. In the checkout, run the following commands. Use a separate, clean folder with no edits.
 
 ```sh
-git switch --detach v1.0.1
+git switch --detach v1.1.0
 orca plugin validate . --json
 orca plugin dev load "$PWD" --json
 ```
@@ -18,7 +22,7 @@ Review the access request and use Orca’s exact approval command if you accept 
 
 ## On the viewing Mac
 
-Open **Прогресс → Все Маки** and check the host label. The viewing Mac can use a normal Git installation. The sharing Mac needs a development folder because Orca’s `plugin dev request` accepts only development workers.
+Open **Progress → All Macs** and check the host label. The viewing Mac can use a normal Git installation. The sharing Mac needs a development folder because Orca’s `plugin dev request` accepts only development workers.
 
 A missing host or run can mean the remote worker is unavailable. Check pairing and the loaded folder before reopening the panel. File previews require the source file to remain accessible on the sharing Mac.
 

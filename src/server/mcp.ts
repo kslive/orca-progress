@@ -7,12 +7,12 @@ import { resolveSession, type Binding } from './binding.ts'
 import { runCli } from './cli.ts'
 import { checkInput, progressTools } from './tools.ts'
 
-export const SERVER_VERSION = '1.0.0'
+export const SERVER_VERSION = '1.1.0'
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 
 // Попадает в системный промпт Claude Code. Коротко, как навык orca-progress.
 export const INSTRUCTIONS = [
-  'Progress: a live dashboard for this chat in Orca (panel "Прогресс", All Macs view). Use it when working through a spec or a set of tickets, on any job over 5 steps or 30 minutes, or when the user asks for a progress dashboard.',
+  'Progress: a live dashboard for this chat in Orca (Progress panel, All Macs view). Use it when working through a spec or a set of tickets, on any job over 5 steps or 30 minutes, or when the user asks for a progress dashboard.',
   `Before the first update (and after each compaction) load all tools at once with ToolSearch, max_results 11: ${TOOL_SEARCH_QUERY}. Without the tools, run the orca-progress command; if a tool call says the tool isn't found, use the command for the rest of that reply.`,
   "Write every title, note, question and outcome in the user's language (Russian when the user writes Russian), for a product manager, in plain words. Record each change the moment it happens.",
   '1 Set up: progress_show; continue an open run for this job. A Finished run is closed: progress_start a new one, then add every ticket in order, titled "Ticket 01: <title>", each with estimateMinutes, plus waitsFor/source where they apply. A job without tickets: itemLabel "Step".',

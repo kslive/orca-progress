@@ -1,3 +1,4 @@
+import { tr, language } from '../../shared/i18n.ts'
 // Markup helpers for orca-ui.css. Escape dynamic text before composing HTML.
 
 export type Tone = 'success' | 'warning' | 'danger' | 'accent' | 'muted'
@@ -28,7 +29,7 @@ export function ico(inner: string, tone?: Tone, plain = false): string {
 }
 
 export function spinner(): string {
-  return '<span class="spinner" role="img" aria-label="Работает"></span>'
+  return `<span class="spinner" role="img" aria-label="${tr('Работает')}"></span>`
 }
 
 export function dot(tone?: Tone, label?: string): string {
@@ -179,24 +180,24 @@ export function applyGeometry(root: ParentNode = document): void {
 export function ago(ms: number | null | undefined, now = Date.now()): string {
   if (!ms || !Number.isFinite(ms)) return ''
   const s = Math.max(0, Math.round((now - ms) / 1000))
-  if (s < 45) return 'только что'
+  if (s < 45) return tr('только что')
   const m = Math.round(s / 60)
-  if (m < 60) return `${m} мин назад`
+  if (m < 60) return tr('{0} мин назад', m)
   const h = Math.round(m / 60)
-  if (h < 24) return `${h} ч назад`
+  if (h < 24) return tr('{0} ч назад', h)
   const d = Math.round(h / 24)
-  if (d === 1) return 'вчера'
-  if (d < 7) return `${d} дн назад`
-  return new Date(ms).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '')
+  if (d === 1) return tr('вчера')
+  if (d < 7) return tr('{0} дн назад', d)
+  return new Date(ms).toLocaleDateString(language() === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short' }).replace('.', '')
 }
 
 /** Длительность: 45 → «45 мин», 90 → «1 ч 30 мин», 0.5 → «<1 мин». */
 export function minutes(total: number): string {
-  if (!Number.isFinite(total) || total <= 0) return '0 мин'
-  if (total < 1) return '<1 мин'
+  if (!Number.isFinite(total) || total <= 0) return tr('0 мин')
+  if (total < 1) return tr('<1 мин')
   const m = Math.round(total)
-  if (m < 60) return `${m} мин`
+  if (m < 60) return tr('{0} мин', m)
   const h = Math.floor(m / 60)
   const rest = m % 60
-  return rest ? `${h} ч ${rest} мин` : `${h} ч`
+  return rest ? tr('{0} ч {1} мин', h, rest) : tr('{0} ч', h)
 }

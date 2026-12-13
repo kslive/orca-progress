@@ -1,3 +1,4 @@
+import { tr } from '../shared/i18n.ts'
 // Orca bridge: one module the Progress and Tasks plugins share to talk to Orca about agent chats.
 // This copy is part of the plugin. No sibling checkout is required.
 //
@@ -621,7 +622,7 @@ function localOnly(name: string, host: Host | undefined): void {
 // Hosts and chats
 // ---------------------------------------------------------------------------------------------
 
-export const LOCAL_HOST: Host = { id: LOCAL_HOST_ID, label: 'Этот Mac', environment: null }
+export const LOCAL_HOST: Host = { id: LOCAL_HOST_ID, get label() { return tr('Этот Mac') }, environment: null }
 
 /** This Mac plus every paired Orca server (`orca environment list`). Never pairs anything. */
 export async function listHosts(): Promise<Host[]> {

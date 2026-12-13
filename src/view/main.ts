@@ -1,3 +1,5 @@
+import { connectPanelLanguage } from './locale-panel.ts'
+import { tr } from '../shared/i18n.ts'
 // Панель «Прогресс» в правой боковой панели Orca. Данные — у воркера плагина
 // (`orca.plugin.request`), перемены он присылает событием `progress.changed`. Узкая панель: главный
 // экран дашборда и подэкраны (тикет, вопрос, «Все Маки», настройки, превью) с кнопкой «Назад»; Esc
@@ -164,7 +166,7 @@ function toast(text: string, tone: 'ok' | 'error' | 'info' = 'info'): void {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : typeof error === 'string' ? error : 'что-то пошло не так'
+  return error instanceof Error ? error.message : typeof error === 'string' ? error : tr('что-то пошло не так')
 }
 
 // ── данные ────────────────────────────────────────────────────────────────────────────────
@@ -351,7 +353,7 @@ async function loadEarlier(): Promise<void> {
       ...(current.hostId ? { hostId: current.hostId } : {})
     }) as unknown as { entries: EarlierResult[] }
     if (model.earlier !== page) return
-    if (!Array.isArray(answer?.entries)) throw new Error('Обновите «Прогресс» на том Маке')
+    if (!Array.isArray(answer?.entries)) throw new Error(tr('Обновите «Прогресс» на том Маке'))
     page.entries.push(...answer.entries)
   } catch (error) {
     if (model.earlier !== page) return
@@ -399,7 +401,7 @@ async function setSaveRuns(folder: string | null): Promise<void> {
     const info = (await orca.plugin.request('saveRuns.set', { sessionId: current.sessionId, folder })) as unknown as SaveRunsView
     model.saveRuns = { ...info, loading: false }
     drafts.delete('save-runs')
-    toast(info.folder ? `Прогоны сохраняются в ${info.folder}/` : 'Прогоны больше не сохраняются в репозиторий', 'ok')
+    toast(info.folder ? tr('Прогоны сохраняются в {0}/', info.folder) : tr('Прогоны больше не сохраняются в репозиторий'), 'ok')
   } catch (error) {
     model.saveRuns = { ...model.saveRuns, busy: false, error: errorText(error) }
   }
@@ -485,7 +487,7 @@ async function copy(text: string, done: string, source?: HTMLElement): Promise<v
   area.select()
   const ok = document.execCommand('copy')
   area.remove()
-  toast(ok ? done : 'Не удалось скопировать. Выделите текст и скопируйте.', ok ? 'ok' : 'error')
+  toast(ok ? done : tr('Не удалось скопировать. Выделите текст и скопируйте.'), ok ? 'ok' : 'error')
   if (ok && source) flashCopied(source)
 }
 
@@ -495,11 +497,11 @@ function findQuestion(id: string) {
 }
 
 const SEND_TOAST: Record<string, (id: string) => [string, 'ok' | 'error' | 'info']> = {
-  sent: (id) => [`Ответ на ${id} отправлен`, 'ok'],
-  queued: (id) => [`Ответ на ${id} в очереди: уйдёт, когда агент закончит ход`, 'info'],
-  held: (id) => [`Не удалось отправить ответ на ${id}. Попробуйте ещё раз из вопроса.`, 'error'],
-  gone: (id) => [`Чата, где задан ${id}, больше нет. Скопируйте ответ.`, 'error'],
-  closed: (id) => [`${id} уже закрыт`, 'info']
+  sent: (id) => [tr('Ответ на {0} отправлен', id), 'ok'],
+  queued: (id) => [tr('Ответ на {0} в очереди: уйдёт, когда агент закончит ход', id), 'info'],
+  held: (id) => [tr('Не удалось отправить ответ на {0}. Попробуйте ещё раз из вопроса.', id), 'error'],
+  gone: (id) => [tr('Чата, где задан {0}, больше нет. Скопируйте ответ.', id), 'error'],
+  closed: (id) => [tr('{0} уже закрыт', id), 'info']
 }
 
 async function sendAnswer(id: string, answer: Answer, now: boolean, busyKey: string): Promise<string | null> {
@@ -521,7 +523,7 @@ async function sendAnswer(id: string, answer: Answer, now: boolean, busyKey: str
     toast(text, tone)
     return result
   } catch (error) {
-    toast(`Не удалось отправить ${question.id}: ${errorText(error)}. Скопируйте ответ.`, 'error')
+    toast(tr('Не удалось отправить {0}: {1}. Скопируйте ответ.', question.id, errorText(error)), 'error')
     return null
   } finally {
     model.busy.delete(busyKey)
@@ -535,9 +537,9 @@ function openUrl(url: string): void {
   if (shell) {
     void shell.openExternal(url).then(
       (result) => {
-        if (!result.opened && result.reason !== 'cancelled') toast('Не удалось открыть ссылку.', 'error')
+        if (!result.opened && result.reason !== 'cancelled') toast(tr('Не удалось открыть ссылку.'), 'error')
       },
-      () => toast('Не удалось открыть ссылку.', 'error')
+      () => toast(tr('Не удалось открыть ссылку.'), 'error')
     )
   } else window.open(url, '_blank', 'noopener')
 }
@@ -562,7 +564,7 @@ async function act(target: HTMLElement): Promise<void> {
       const field = document.getElementById('save-runs-folder') as HTMLInputElement | null
       const folder = field?.value.trim() ?? ''
       if (!folder) {
-        toast('Напишите папку внутри репозитория', 'info')
+        toast(tr('Напишите папку внутри репозитория'), 'info')
         return
       }
       return setSaveRuns(folder)
@@ -615,16 +617,16 @@ async function act(target: HTMLElement): Promise<void> {
       return refreshRuns(true)
     case 'copy-question': {
       const question = data.id ? findQuestion(data.id) : undefined
-      if (question) return copy(`${question.id} (${question.title}): `, `${question.id} скопирован для ответа`, target)
+      if (question) return copy(`${question.id} (${question.title}): `, tr('{0} скопирован для ответа', question.id), target)
       return
     }
     case 'copy-choice': {
       const question = data.id ? findQuestion(data.id) : undefined
-      if (question && data.letter) return copy(`${question.id} (${question.title}): ${data.letter}`, `Скопировано «${question.id} ${data.letter}». Вставьте агенту.`, target)
+      if (question && data.letter) return copy(`${question.id} (${question.title}): ${data.letter}`, tr('Скопировано «{0} {1}». Вставьте агенту.', question.id, data.letter), target)
       return
     }
     case 'copy-text':
-      return copy(data.text ?? '', data.done ?? 'Скопировано', target)
+      return copy(data.text ?? '', data.done ?? tr('Скопировано'), target)
     case 'send-choice':
       if (data.id && data.letter) await sendAnswer(data.id, { choice: data.letter }, false, `${data.id}:${data.letter}`)
       return
@@ -635,10 +637,10 @@ async function act(target: HTMLElement): Promise<void> {
       const key = `${current.sessionId}:${question.id}:${question.askedAt}`
       const words = (drafts.get(key) ?? '').trim()
       if (!words) {
-        toast('Сначала напишите ответ', 'info')
+        toast(tr('Сначала напишите ответ'), 'info')
         return
       }
-      if (data.act === 'copy-own') return copy(`${question.id} (${question.title}): ${words}`, `Ответ на ${question.id} скопирован. Вставьте агенту.`, target)
+      if (data.act === 'copy-own') return copy(`${question.id} (${question.title}): ${words}`, tr('Ответ на {0} скопирован. Вставьте агенту.', question.id), target)
       const result = await sendAnswer(question.id, { words }, false, `${question.id}:own`)
       if (result === 'sent' || result === 'queued') {
         drafts.delete(key)
@@ -657,7 +659,7 @@ async function act(target: HTMLElement): Promise<void> {
       try {
         await orca.plugin.request('answer.cancel', { sessionId: current.sessionId, ...host, questionId: question.id, askedAt: question.askedAt })
       } catch {
-        toast(`Не удалось отменить ответ на ${question.id}. Попробуйте ещё раз.`, 'error')
+        toast(tr('Не удалось отменить ответ на {0}. Попробуйте ещё раз.', question.id), 'error')
       }
       return refresh()
     }
@@ -674,7 +676,7 @@ async function act(target: HTMLElement): Promise<void> {
         return
       }
       try {
-        const busy = current.hostId && data.act !== 'reveal-file' ? setTimeout(() => toast('Открываю с другого Мака…', 'info'), 600) : null
+        const busy = current.hostId && data.act !== 'reveal-file' ? setTimeout(() => toast(tr('Открываю с другого Мака…'), 'info'), 600) : null
         const result = (await orca.plugin
           .request('attachment.open', {
             sessionId: current.sessionId,
@@ -687,7 +689,7 @@ async function act(target: HTMLElement): Promise<void> {
           .finally(() => busy && clearTimeout(busy))) as unknown as { opened?: string; note?: string } | null
         if (result?.note) toast(result.note, 'info')
       } catch (error) {
-        toast(`Не открылось: ${errorText(error)}`, 'error')
+        toast(tr('Не открылось: {0}', errorText(error)), 'error')
       }
       return
     case 'reveal-chat': {
@@ -697,7 +699,7 @@ async function act(target: HTMLElement): Promise<void> {
         const remote = data.host ? { hostId: data.host, workspaceId: data.workspace ?? '' } : data.session ? {} : host
         await orca.plugin.request('chat.reveal', { sessionId, ...remote })
       } catch (error) {
-        toast(`Чат не открылся: ${errorText(error)}`, 'error')
+        toast(tr('Чат не открылся: {0}', errorText(error)), 'error')
       }
       return
     }
@@ -705,13 +707,13 @@ async function act(target: HTMLElement): Promise<void> {
       if (!model.settings || !data.id) return
       model.settings.mode = asQuestionModeView(data.id)
       render()
-      await orca.settings.set('questions.mode', model.settings.mode).catch(() => toast('Настройка не сохранилась', 'error'))
+      await orca.settings.set('questions.mode', model.settings.mode).catch(() => toast(tr('Настройка не сохранилась'), 'error'))
       return
     case 'set-when':
       if (!model.settings || !data.id) return
       model.settings.whenWorking = data.id === 'queue' ? 'queue' : 'now'
       render()
-      await orca.settings.set('answers.whenWorking', model.settings.whenWorking).catch(() => toast('Настройка не сохранилась', 'error'))
+      await orca.settings.set('answers.whenWorking', model.settings.whenWorking).catch(() => toast(tr('Настройка не сохранилась'), 'error'))
       return
   }
 }
@@ -885,5 +887,6 @@ async function start(): Promise<void> {
 }
 
 setInterval(saveView, 1000)
+connectPanelLanguage(render, { ru: 'Прогресс', en: 'Progress' })
 render()
 void start()

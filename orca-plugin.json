@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "progress",
   "name": "Progress",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Follow agent runs across all Macs connected to Orca. Track each step, answer questions in the original chat and preview the results from one sidebar.",
   "engines": {
     "orca": ">=1.4.291"
@@ -14,22 +14,22 @@
     "commands": [
       {
         "id": "open",
-        "title": "Прогресс: открыть панель"
+        "title": "Open Progress / Прогресс: открыть панель"
       }
     ],
     "statusBarItems": [
       {
         "id": "progress",
-        "text": "Прогресс",
+        "text": "Progress",
         "icon": "gauge",
-        "tooltip": "Прогресс: открыть панель",
+        "tooltip": "Open Progress / Прогресс: открыть панель",
         "command": "open"
       }
     ],
     "panels": [
       {
         "id": "main",
-        "title": "Прогресс",
+        "title": "Progress",
         "icon": "gauge",
         "entry": "src/view/index.html",
         "whenHidden": "keep"
@@ -38,8 +38,8 @@
     "settings": [
       {
         "key": "questions.mode",
-        "title": "Когда агент задаёт вам вопрос",
-        "description": "Остановиться — агент останавливает всю работу до ответа. Работать в обход — не трогает то, что зависит от ответа, и делает остальное. Строить дальше — строит рекомендованный вариант и переделывает, если выберете другой (большие вопросы всё равно ждут).",
+        "title": "When an agent asks a question / Когда агент задаёт вам вопрос",
+        "description": "Stop pauses the run. Work around continues independent steps. Keep building follows the recommendation until you answer. Major decisions still wait. / Остановиться — агент останавливает всю работу до ответа. Работать в обход — не трогает то, что зависит от ответа, и делает остальное. Строить дальше — строит рекомендованный вариант и переделывает, если выберете другой (большие вопросы всё равно ждут).",
         "type": "string",
         "default": "work-around",
         "enum": [
@@ -48,15 +48,15 @@
           "keep-building"
         ],
         "enumLabels": [
-          "Остановиться",
-          "Работать в обход",
-          "Строить дальше"
+          "Stop / Остановиться",
+          "Work around / Работать в обход",
+          "Keep building / Строить дальше"
         ]
       },
       {
         "key": "answers.whenWorking",
-        "title": "Когда отвечаете работающему агенту",
-        "description": "Сразу — ответ вливается в текущий ход агента. Подождать — ответ уходит, когда ход закончится; из вопроса его всё равно можно отправить сразу.",
+        "title": "Replies during an active turn / Когда отвечаете работающему агенту",
+        "description": "Send now delivers your answer immediately. Queue waits for the current turn to finish unless you send the answer directly from the question. / Сразу — ответ вливается в текущий ход агента. Подождать — ответ уходит, когда ход закончится; из вопроса его всё равно можно отправить сразу.",
         "type": "string",
         "default": "now",
         "enum": [
@@ -64,8 +64,24 @@
           "queue"
         ],
         "enumLabels": [
-          "Отправить сразу",
-          "Подождать конца хода"
+          "Send now / Отправить сразу",
+          "Queue / Подождать конца хода"
+        ]
+      },
+      {
+        "key": "language",
+        "title": "Language / Язык",
+        "type": "string",
+        "default": "auto",
+        "enum": [
+          "auto",
+          "en",
+          "ru"
+        ],
+        "enumLabels": [
+          "Match Orca / Как в Orca",
+          "English",
+          "Русский"
         ]
       }
     ],
@@ -115,6 +131,21 @@
       "path": "assets/detail.png",
       "alt": "The panel compares skipping duplicate photos with saving both copies and offers a custom reply.",
       "caption": "Answer a question directly in the sidebar."
+    },
+    {
+      "path": "assets/ru-cover.png",
+      "alt": "Импорт фотографий с вопросом о дубликатах.",
+      "caption": "Шаги, решения и результаты в одной панели."
+    },
+    {
+      "path": "assets/ru-macs.png",
+      "alt": "Задачи и вопросы на всех подключённых Маках.",
+      "caption": "Все Маки, подключённые к Orca."
+    },
+    {
+      "path": "assets/ru-detail.png",
+      "alt": "Два варианта обработки дубликатов с пояснениями и полем для ответа.",
+      "caption": "Ответьте агенту прямо в панели."
     }
   ]
 }

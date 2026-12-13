@@ -1,14 +1,16 @@
+**English** · [Russian](README.ru.md)
+
 ![Progress for Orca. A photo import at 67% with a decision about duplicate files.](assets/cover.png)
 
 # Progress for Orca
 
 **Follow agent runs across all Macs connected to Orca.** Open one sidebar to see which steps are done, answer a question on another Mac and preview the finished work.
 
-[Install](#install) · [Try a run](#try-a-run) · [All Macs](#all-macs-in-one-sidebar) · [Pairing guide](SETUP-OTHER-MACS.md) · [Access and storage](#access-and-storage)
+[Install](#install) · [Language](#language) · [Try a run](#try-a-run) · [All Macs](#all-macs-in-one-sidebar) · [Pairing guide](SETUP-OTHER-MACS.md) · [Access and storage](#access-and-storage)
 
 ## All Macs in one sidebar
 
-Open **Все Маки** to see runs grouped by Mac, with a connection indicator, completion percentage and pending questions. Select a run to see its steps. If an agent on your desktop needs a decision while you’re on your laptop, answer from the laptop. Progress sends the reply to the chat on the desktop.
+Open **All Macs** to see runs grouped by Mac, with a connection indicator, completion percentage and pending questions. Select a run to see its steps. If an agent on your desktop needs a decision while you’re on your laptop, answer from the laptop. Progress sends the reply to the chat on the desktop.
 
 ![The All Macs view with sample runs grouped by Mac and pending questions.](assets/macs.png)
 
@@ -30,18 +32,24 @@ Choose how the agent handles a pending question in **Settings → Plugins → Pr
 
 You can also choose whether to send a reply immediately or queue it until the current turn ends.
 
+## Language
+
+Open the gear in the panel and choose **Language**. **Match Orca** follows the app language, with English for other locales. You can also select English or Russian in **Settings → Plugins → Progress**. The language setting applies to this plugin on this Mac. It leaves your own content unchanged.
+
+*All screenshots show fictional data.*
+
 ## Install
 
-Use **Orca 1.4.291 or later** on macOS with the Orca CLI on your path. Node.js 24 is recommended for the companion commands. The sidebar controls are in Russian. The screenshots use fictional data.
+Use **Orca 1.4.291 or later** on macOS with the Orca CLI on your path. Node.js 24 is recommended for the companion commands.
 
-Copy the repository’s clone URL from **Code** on GitHub, run the first line, paste the URL at the prompt, then run the second line.
+Copy the repository’s clone URL from **Code** on GitHub. Run the first line, paste the URL at the prompt, then run the second line.
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.0.1 --json
+orca plugin install "$repo" --ref v1.1.0 --json
 ```
 
-Orca displays the publisher, requested access and an approval command. Review them before running that command. Private repositories require Git access on the Mac running Orca. Keep credentials out of the URL.
+Orca displays the publisher, requested access and an approval command. Review them before running that command. Keep credentials out of the URL.
 
 Already using a folder install? A Git install has a different plugin key. Keep just one Progress worker active per Mac, since the CLI launchers and agent skill are shared. See [installation and updates](DEVELOPMENT.md#updates).
 
@@ -51,7 +59,7 @@ Open a new chat and ask the agent to track its work.
 
 > Use the Progress tools for this task. Plan the steps, update the active one, ask me about decisions and attach the final report.
 
-Select **Прогресс** in the sidebar or click the gauge in the status bar. Switch chats to follow a different run. Open **Все Маки** to browse runs on connected Macs.
+Select **Progress** in the sidebar or click the gauge in the status bar. Switch chats to follow a different run. Open **All Macs** to browse runs on connected Macs.
 
 - **Read the timeline.** Each step keeps its estimate, stage changes and notes. The overall percentage weights steps by estimated time. A measured job can report its own progress and ETA.
 - **Review a result.** Open a report, inspect a folder or preview a screenshot. Earlier runs retain references to their files, so keep those files available.

@@ -1,3 +1,4 @@
+import { tr } from './i18n.ts'
 // Что агент делает, задав вопрос (перенос P/shared/question-modes.ts). Режим выбирают в
 // настройках Orca; его читают CLI, настройки и панель. Тексты для агента — дословно из Paseo.
 export const QUESTION_MODES = ['stop', 'work-around', 'keep-building'] as const
@@ -48,10 +49,10 @@ export const QUESTION_MODE_RULES: Record<QuestionMode, QuestionModeRules> = {
 
 // Подписи режимов в настройках Orca и на панели.
 export const QUESTION_MODE_LABELS_RU: Record<QuestionMode, { label: string; hint: string }> = {
-  stop: { label: 'Остановиться', hint: 'Задав вопрос, агент останавливает всю работу до вашего ответа.' },
-  'work-around': { label: 'Работать в обход', hint: 'Агент не трогает то, что зависит от ответа, и делает остальное.' },
+  stop: { get label() { return tr('Остановиться') }, get hint() { return tr('Задав вопрос, агент останавливает всю работу до вашего ответа.') } },
+  'work-around': { get label() { return tr('Работать в обход') }, get hint() { return tr('Агент не трогает то, что зависит от ответа, и делает остальное.') } },
   'keep-building': {
-    label: 'Строить дальше',
-    hint: 'Агент строит рекомендованный вариант, пока вы решаете, и переделывает, если выберете другой. Большие вопросы всё равно ждут.'
+    get label() { return tr('Строить дальше') },
+    get hint() { return tr('Агент строит рекомендованный вариант, пока вы решаете, и переделывает, если выберете другой. Большие вопросы всё равно ждут.') }
   }
 }

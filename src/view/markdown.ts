@@ -1,3 +1,4 @@
+import { tr } from '../shared/i18n.ts'
 // Markdown для панели (вопросы, «Подробнее», превью .md): заголовки, абзацы, списки (вложенные,
 // с номерами и галочками), цитаты, линии, блоки кода, таблицы GFM, `код`, **жирный**, *курсив*,
 // ~~зачёркнутый~~, ссылки и картинки. Текст всегда экранируется; ссылки — кнопки панели
@@ -274,6 +275,6 @@ function image(alt: string, src: string, ctx: MarkdownContext): string {
   if (loaded && /^data:image\//.test(loaded)) return `<img class="md-img" alt="${esc(alt)}" src="${esc(loaded)}">`
   // Картинку из сети панель не грузит (у неё нет доступа в сеть): ссылка вместо неё.
   const label = esc(alt || src.split('/').pop() || src)
-  if (/^https?:\/\//i.test(src)) return `<a href="#" class="md-a md-img-link" data-act="open-url" data-url="${esc(src)}" title="${esc(src)}">Картинка: ${label}</a>`
-  return `<span class="md-img-off" title="${esc(src)}">Картинка: ${label}</span>`
+  if (/^https?:\/\//i.test(src)) return `<a href="#" class="md-a md-img-link" data-act="open-url" data-url="${esc(src)}" title="${esc(src)}">${tr('Картинка: {0}', label)}</a>`
+  return `<span class="md-img-off" title="${esc(src)}">${tr('Картинка: {0}', label)}</span>`
 }
